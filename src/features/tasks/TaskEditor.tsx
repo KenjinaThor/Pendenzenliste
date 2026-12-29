@@ -22,6 +22,7 @@ import type { TemplatePayload } from '../../lib/types';
 import { changedFields } from '../../lib/taskDiff';
 import { NO_REPEAT, fieldsFromForm, formFromTask, type RepeatForm } from '../../lib/repeatForm';
 import { downloadTaskIcs } from '../../lib/singleIcs';
+import { EffortPicker } from '../../components/EffortPicker';
 import { PRIORITY_LABEL, STATUS_LABEL, type Priority, type Status } from '../../lib/types';
 import { useAppSettings } from '../settings/useAppSettings';
 import { usePermissions } from '../sharing/usePermissions';
@@ -96,6 +97,9 @@ export function TaskEditor({
   const [priority, setPriority] = useState<Priority>(
     existing?.priority ?? startTemplate?.priority ?? 'medium',
   );
+  const [effort, setEffort] = useState<number | null>(
+    existing?.effort ?? startTemplate?.effort ?? null,
+  );
   const [status, setStatus] = useState<Status>(existing?.status ?? 'open');
   const [draftSubtasks, setDraftSubtasks] = useState<string[]>(startTemplate?.subtasks ?? []);
   const [newSubtask, setNewSubtask] = useState('');
@@ -108,6 +112,7 @@ export function TaskEditor({
     setTitle(payload.title);
     setNotes(payload.notes_md);
     setPriority(payload.priority);
+    setEffort(payload.effort ?? null);
     setTagNames(payload.tags);
     setDraftSubtasks(payload.subtasks);
     setDuration(payload.duration_min ?? '');
@@ -158,6 +163,7 @@ export function TaskEditor({
       ...dueValues,
       duration_min: time && duration ? Number(duration) : null,
       priority,
+      effort,
       status,
       assignee_id: effectiveAssignee || null,
       ...fieldsFromForm(repeat, date ? new Date(`${date}T00:00:00`) : null),
@@ -427,6 +433,11 @@ export function TaskEditor({
                 </button>
               ))}
             </div>
+          </div>
+
+          <div>
+            <p className="mb-2 text-sm font-medium">Belastung</p>
+            <EffortPicker value={effort} onChange={setEffort} />
           </div>
 
           <label className="flex flex-col gap-1 text-sm font-medium">

@@ -1,3 +1,4 @@
+import { normalizeEffort } from './effort';
 import { normalizePlan } from './planner';
 import type { Priority, Task, TemplatePayload } from './types';
 
@@ -12,6 +13,7 @@ export function taskToTemplate(task: Task): TemplatePayload {
     duration_min: task.duration_min,
     tags: task.tags.map((t) => t.name),
     subtasks: task.subtasks.map((s) => s.title),
+    effort: normalizeEffort(task.effort),
   };
 }
 
@@ -29,6 +31,7 @@ export function normalizePayload(raw: unknown): TemplatePayload {
     duration_min: typeof r.duration_min === 'number' && r.duration_min > 0 ? r.duration_min : null,
     tags: strings(r.tags),
     subtasks: strings(r.subtasks),
+    effort: normalizeEffort(r.effort),
     ...(normalizePlan(r.plan) ? { plan: normalizePlan(r.plan) } : {}),
   };
 }

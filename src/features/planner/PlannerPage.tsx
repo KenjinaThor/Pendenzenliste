@@ -3,10 +3,12 @@ import { PageHeader } from '../../components/PageHeader';
 import { useMyProfile, useTasks } from '../../lib/api';
 import { weekDays, weekStart } from '../../lib/calendarGrid';
 import { addDays, formatTime, startOfDay, toDateInput } from '../../lib/dates';
+import { averageEffort, effortLevel } from '../../lib/effort';
 import { holidaysFor } from '../../lib/holidays';
 import {
   blocksForDay,
   dayKeyOf,
+  formatMinutes,
   ghostOnDay,
   isoWeek,
   layoutBlocks,
@@ -154,6 +156,15 @@ export function PlannerPage() {
                 {days.map((d, i) => {
                   const key = toDateInput(d);
                   const holiday = holidays.get(key);
+                  const dayBlocks = blocksForDay(tasks, d).filter((b) => b.task.status !== 'done');
+                  const minutes = dayBlocks.reduce((a, b) => a + (b.end - b.start), 0);
+                  const avg = effortLevel(
+                    Math.round(
+                      averageEffort(
+                        dayBlocks.map((b) => ({ effort: b.task.effort, minutes: b.end - b.start })),
+                      ) ?? 0,
+                    ),
+                  );
                   return (
                     <div
                       key={key}
@@ -162,6 +173,23 @@ export function PlannerPage() {
                       <p>
                         {SHORT[i]} {d.getDate()}.
                       </p>
+                      {minutes > 0 && (
+                        <p
+                          className="flex items-center justify-center gap-1 text-[10px] text-slate-700 dark:text-slate-300"
+                          title={
+                            avg ? `Durchschnittliche Belastung: ${avg.label}` : 'Geplante Zeit'
+                          }
+                        >
+                          {avg && (
+                            <span
+                              aria-hidden
+                              className="inline-block h-2 w-2 rounded-full"
+                              style={{ backgroundColor: avg.bg }}
+                            />
+                          )}
+                          {formatMinutes(minutes)}
+                        </p>
+                      )}
                       {holiday && (
                         <p
                           className="truncate text-[10px] font-medium text-red-800 dark:text-red-300"
@@ -241,6 +269,7 @@ export function PlannerPage() {
                       {blocks.map((b) => {
                         const pos = layout.get(b.task.id)!;
                         const done = b.task.status === 'done';
+                        const level = effortLevel(b.task.effort);
                         return (
                           <button
                             key={b.task.id}
@@ -249,8 +278,11 @@ export function PlannerPage() {
                               openTask(b.task.id);
                             }}
                             title={`${b.task.title} (${formatTime(new Date(b.task.due_at!))} Uhr)`}
-                            className={`absolute overflow-hidden rounded-lg border px-1 text-left text-[11px] leading-tight ${done ? 'border-slate-300 bg-slate-200 text-slate-700 line-through dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200' : 'border-indigo-700 bg-indigo-600 text-white'}`}
+                            className={`absolute overflow-hidden rounded-lg border px-1 text-left text-[11px] leading-tight ${done ? 'border-slate-300 bg-slate-200 text-slate-700 line-through dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200' : 'border-slate-900/30 ' + (level ? '' : 'border-indigo-700 bg-indigo-600 text-white')}`}
                             style={{
+                              ...(level && !done
+                                ? { backgroundColor: level.bg, color: level.fg }
+                                : {}),
                               top: top(b.start),
                               height: Math.max(18, ((b.end - b.start) / 60) * HOUR_PX - 1),
                               left: `calc(${(pos.col / pos.cols) * 100}% + 2px)`,
@@ -269,7 +301,9 @@ export function PlannerPage() {
           </div>
           <p className="mt-2 px-1 text-xs text-slate-600 dark:text-slate-400">
             Tippe auf eine freie Stelle, um dort etwas einzuplanen. Abgedunkelt ist Zeit ausserhalb
-            deiner Arbeitszeiten. Pendenzen ohne Dauer zählen 30 Minuten.
+            deiner Arbeitszeiten. Pendenzen ohne Dauer zählen 30 Minuten. Die Farbe zeigt die
+            Belastung von grün (sehr leicht) bis tiefviolett (extrem), der Punkt über dem Tag die
+            durchschnittliche Belastung.
           </p>
         </div>
       )}

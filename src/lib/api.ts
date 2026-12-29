@@ -172,6 +172,8 @@ export interface TaskInput {
   in_calendar?: boolean;
   /** Kennung der zusammengehörenden Teile einer mehrteiligen Aufgabe (Wochenplaner) */
   plan_group?: string | null;
+  /** Belastung 1–5 */
+  effort?: number | null;
 }
 
 type TaskPatch = Partial<Omit<Task, 'id' | 'subtasks' | 'tags'>>;

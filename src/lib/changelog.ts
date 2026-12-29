@@ -10,6 +10,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-29-4',
+    title: 'Neu: Belastungsanzeige',
+    items: [
+      'Jede Pendenz und jede Vorlage hat eine Belastung von 1 (sehr leicht) bis 5 (extrem). Du wählst sie im Editor über die Zahlen unter «Belastung».',
+      'Die Farbe zeigt sie auf einen Blick: 1 grün, 2 gelb, 3 orange, 4 rot, 5 tiefviolett. In der Liste steht sie als farbiger Kreis neben dem Titel.',
+      'Im Wochenplaner sind die Blöcke nach Belastung eingefärbt, und über jedem Tag siehst du die geplante Zeit mit der durchschnittlichen Belastung.',
+      'Einmalig nötig: die neue Datei im Ordner supabase/migrations in Supabase ausführen (siehe Anleitung im Chat).',
+    ],
+  },
+  {
     id: '2026-12-29-3',
     title: 'Standardaufgaben = Vorlagen',
     items: [

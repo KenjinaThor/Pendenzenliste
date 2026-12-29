@@ -21,6 +21,7 @@ describe('templates', () => {
       duration_min: 60,
       tags: ['Reise'],
       subtasks: ['Pass prüfen', 'Koffer packen'],
+      effort: null,
     });
   });
   it('ergänzt fehlende und ungültige Felder', () => {
@@ -31,6 +32,7 @@ describe('templates', () => {
       duration_min: null,
       tags: [],
       subtasks: [],
+      effort: null,
     });
     expect(
       normalizePayload({
@@ -46,6 +48,7 @@ describe('templates', () => {
       duration_min: null,
       tags: [],
       subtasks: ['a', 'b'],
+      effort: null,
     });
   });
   it('Unteraufgaben aus Text (Aufzählungszeichen und Leerzeilen entfernen)', () => {

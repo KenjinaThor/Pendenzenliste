@@ -71,6 +71,7 @@ const SERVER_FIELDS = new Set([
   'deleted_at',
   'position',
   'in_calendar',
+  'effort',
 ]);
 
 async function updateTask({ id, patch, ts }: UpdateTaskVars) {
@@ -93,10 +94,18 @@ async function updateTask({ id, patch, ts }: UpdateTaskVars) {
 
 async function createTask({ task }: CreateTaskVars) {
   // «im Kalender» nur senden, wenn es vom Standard abweicht (so läuft die App auch vor der Datenbank-Erweiterung)
-  const { in_calendar: inCalendar, ...rest } = task as typeof task & { in_calendar?: boolean };
-  const { error } = await supabase
-    .from('tasks')
-    .insert(inCalendar === false ? { ...rest, in_calendar: false } : rest);
+  const {
+    in_calendar: inCalendar,
+    effort,
+    ...rest
+  } = task as typeof task & { in_calendar?: boolean; effort?: number | null };
+  // Belastung nur senden, wenn gesetzt (so läuft die App auch vor der Datenbank-Erweiterung)
+  const row = {
+    ...rest,
+    ...(inCalendar === false ? { in_calendar: false } : {}),
+    ...(effort ? { effort } : {}),
+  };
+  const { error } = await supabase.from('tasks').insert(row);
   if (error && error.code !== DUPLICATE) throw error;
 }
 

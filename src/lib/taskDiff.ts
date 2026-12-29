@@ -16,6 +16,7 @@ export type EditableValues = Pick<
   | 'repeat_mode'
   | 'repeat_after_days'
   | 'in_calendar'
+  | 'effort'
 >;
 
 const same = (key: keyof EditableValues, a: unknown, b: unknown) =>
@@ -31,7 +32,12 @@ export function changedFields(existing: Task, values: EditableValues): Partial<T
   const patch: Record<string, unknown> = {};
   for (const key of Object.keys(values) as (keyof EditableValues)[]) {
     // fehlende Angabe (ältere Datenbank) gilt als «im Kalender»
-    const current = key === 'in_calendar' ? (existing.in_calendar ?? true) : existing[key];
+    const current =
+      key === 'in_calendar'
+        ? (existing.in_calendar ?? true)
+        : key === 'effort'
+          ? (existing.effort ?? null)
+          : existing[key];
     if (!same(key, current, values[key])) patch[key] = values[key];
   }
   if ('status' in patch) {

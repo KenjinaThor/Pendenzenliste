@@ -29,6 +29,8 @@ export interface Task {
   in_calendar?: boolean;
   /** gleiche Kennung bei den Teilen einer mehrteiligen Aufgabe aus dem Wochenplaner */
   plan_group?: string | null;
+  /** Belastung 1 (sehr leicht) bis 5 (extrem); fehlt = keine Angabe */
+  effort?: number | null;
   completed_at: string | null;
   deleted_at: string | null;
   position: number;
@@ -167,6 +169,8 @@ export interface TemplatePayload {
   subtasks: string[];
   /** Standardaufgabe für den Wochenplaner (Schritte mit Aufwand und Wartezeit); fehlt bei normalen Vorlagen */
   plan?: PlanSpec;
+  /** Belastung 1–5 */
+  effort?: number | null;
 }
 
 /** Ein Schritt einer Standardaufgabe: Aufwand (man arbeitet) oder Wartezeit (Zeit für anderes frei) */

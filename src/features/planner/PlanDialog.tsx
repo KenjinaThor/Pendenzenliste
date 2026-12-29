@@ -57,6 +57,7 @@ function StandardForm({
         title: stepTitle(template.name, seg.step, multi),
         notes_md: template.payload.notes_md,
         priority: template.payload.priority,
+        effort: template.payload.effort ?? null,
         due_at: seg.start.toISOString(),
         due_all_day: false,
         duration_min: seg.step.minutes,

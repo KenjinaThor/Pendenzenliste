@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { EffortBadge } from '../../components/EffortPicker';
 import { useSnackbar } from '../../components/Snackbar';
 import {
   useCompleteTask,
@@ -247,6 +248,7 @@ export function TaskRow({ task, showList = true }: { task: Task; showList?: bool
               title={`Priorität ${task.priority}`}
             />
             <span className="truncate font-medium">{task.title}</span>
+            <EffortBadge value={task.effort} />
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 dark:text-slate-400">
             {task.due_at && (

@@ -1432,3 +1432,23 @@ test.describe('Wochenplaner', () => {
     await expect(page.getByRole('button', { name: /Steuern prüfen/ })).toBeVisible();
   });
 });
+
+test('Belastung 1–5 wählen, in der Liste farbig anzeigen und ändern', async ({ page }) => {
+  await page.getByLabel('Pendenz schnell erfassen').fill('Umzug organisieren heute');
+  await page.keyboard.press('Enter');
+  await page.getByText('Umzug organisieren', { exact: true }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByRole('button', { name: 'Belastung 5: Extrem' }).click();
+  await expect(dlg.getByText('5 – Extrem')).toBeVisible();
+  await dlg.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(dlg).toBeHidden();
+  await expect.poll(() => db.tasks.find((t) => t.title === 'Umzug organisieren')?.effort).toBe(5);
+  const badge = page.getByLabel('Belastung 5: Extrem');
+  await expect(badge).toBeVisible();
+  await expect(badge).toHaveCSS('background-color', 'rgb(76, 29, 149)');
+
+  await page.getByText('Umzug organisieren', { exact: true }).click();
+  await dlg.getByRole('button', { name: 'Belastung 1: Sehr leicht' }).click();
+  await dlg.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect.poll(() => db.tasks.find((t) => t.title === 'Umzug organisieren')?.effort).toBe(1);
+});

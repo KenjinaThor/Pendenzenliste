@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { EffortPicker } from '../../components/EffortPicker';
 import { PageHeader } from '../../components/PageHeader';
 import { Sheet } from '../../components/Sheet';
 import { useDeleteTemplate, useSaveTemplate, useTemplates } from '../../lib/api';
@@ -22,6 +23,7 @@ export function TemplateEditor({
   const [title, setTitle] = useState(template?.payload.title ?? '');
   const [notes, setNotes] = useState(template?.payload.notes_md ?? '');
   const [priority, setPriority] = useState<Priority>(template?.payload.priority ?? 'medium');
+  const [effort, setEffort] = useState<number | null>(template?.payload.effort ?? null);
   const [tags, setTags] = useState((template?.payload.tags ?? []).join(', '));
   const [subtasks, setSubtasks] = useState((template?.payload.subtasks ?? []).join('\n'));
 
@@ -47,6 +49,7 @@ export function TemplateEditor({
           .filter(Boolean),
         subtasks: parseSubtaskLines(subtasks),
         plan,
+        effort,
       },
     });
     onClose();
@@ -91,6 +94,10 @@ export function TemplateEditor({
               {PRIORITY_LABEL[p]}
             </button>
           ))}
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-medium">Belastung</p>
+          <EffortPicker value={effort} onChange={setEffort} />
         </div>
         <input
           aria-label="Tags"
