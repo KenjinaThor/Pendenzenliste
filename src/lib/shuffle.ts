@@ -79,8 +79,6 @@ export function wheelAngle(
 /** Alles Zufällige eines Zugs, vorab festgelegt (die Anzeige spielt es nur noch ab). */
 export interface DrawPlan {
   winner: Task;
-  /** Titel, durch die die Walzen des Automaten laufen */
-  reelTitles: string[];
   /** Felder des Glücksrads (enthält den Gewinner) */
   segments: Task[];
   /** Streuung -1…1, damit der Zeiger nicht immer genau in der Feldmitte landet */
@@ -90,10 +88,6 @@ export interface DrawPlan {
 export function makePlan(pool: Task[], winner: Task, rand: () => number = Math.random): DrawPlan {
   return {
     winner,
-    reelTitles: shuffled(
-      pool.filter((t) => t.id !== winner.id).map((t) => t.title),
-      rand,
-    ),
     segments: wheelSegments(pool, winner, 10, rand),
     jitter: rand() * 2 - 1,
   };

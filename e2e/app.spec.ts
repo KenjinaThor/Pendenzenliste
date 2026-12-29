@@ -1265,12 +1265,12 @@ test.describe('Daily-Shuffle', () => {
     await expect(page.getByText('Der Topf ist leer.')).toBeVisible();
   });
 
-  test('Automat zieht eine Pendenz; sie lässt sich erledigen', async ({ page }) => {
+  test('Glücksrad zieht eine Pendenz; sie lässt sich erledigen', async ({ page }) => {
     await addTasks(page);
     await expect(page.getByText('3 Pendenzen im Topf')).toBeVisible();
-    await page.getByRole('button', { name: /Hebel ziehen/ }).click();
+    await page.getByRole('button', { name: /Rad drehen/ }).click();
     const result = page.getByRole('article', { name: 'Gezogene Pendenz' });
-    await expect(result).toBeVisible({ timeout: 10_000 });
+    await expect(result).toBeVisible({ timeout: 15_000 });
     const title = await result.getByRole('heading').textContent();
     expect(['Wäsche waschen', 'Steuern prüfen', 'Mama anrufen']).toContain(title);
     await result.getByRole('button', { name: /Erledigt/ }).click();
@@ -1278,36 +1278,10 @@ test.describe('Daily-Shuffle', () => {
     await expect(page.getByText('2 Pendenzen im Topf')).toBeVisible();
   });
 
-  test('Glücksrad zieht eine Pendenz', async ({ page }) => {
-    await addTasks(page);
-    await page.getByRole('button', { name: /Glücksrad/ }).click();
-    await page.getByRole('button', { name: /Rad drehen/ }).click();
-    await expect(page.getByRole('article', { name: 'Gezogene Pendenz' })).toBeVisible({
-      timeout: 15_000,
-    });
-  });
-
-  test('Rubbellos: freirubbeln deckt die Pendenz auf', async ({ page }) => {
-    await addTasks(page);
-    await page.getByRole('button', { name: /Rubbellos/ }).click();
-    await page.getByRole('button', { name: /Neues Los ziehen/ }).click();
-    const layer = page.getByTestId('scratch-layer');
-    await expect(layer).toBeVisible();
-    const box = (await layer.boundingBox())!;
-    for (let y = 10; y < box.height; y += 24) {
-      await page.mouse.move(box.x + 5, box.y + y);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width - 5, box.y + y, { steps: 12 });
-      await page.mouse.up();
-    }
-    await expect(page.getByRole('article', { name: 'Gezogene Pendenz' })).toBeVisible();
-    await expect(layer).toBeHidden();
-  });
-
   test('ohne Animation (Bewegung reduzieren) sofort das Ergebnis', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await addTasks(page);
-    await page.getByRole('button', { name: /Hebel ziehen/ }).click();
+    await page.getByRole('button', { name: /Rad drehen/ }).click();
     await expect(page.getByRole('article', { name: 'Gezogene Pendenz' })).toBeVisible({
       timeout: 2_000,
     });

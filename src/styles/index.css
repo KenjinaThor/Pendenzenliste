@@ -41,7 +41,7 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Daily-Shuffle: Konfetti und blinkende Lämpchen */
+/* Daily-Shuffle: Konfetti */
 @keyframes confetti-fall {
   from {
     transform: translateY(-10vh) rotate(0deg);
@@ -55,17 +55,8 @@ body {
 .confetti-piece {
   animation: confetti-fall 2.4s ease-in forwards;
 }
-@keyframes bulb {
-  50% {
-    opacity: 0.25;
-  }
-}
-.bulb-blink {
-  animation: bulb 0.5s infinite;
-}
 @media (prefers-reduced-motion: reduce) {
-  .confetti,
-  .bulb-blink {
+  .confetti {
     animation: none;
     display: none;
   }

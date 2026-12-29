@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-29',
+    title: 'Daily-Shuffle: nur noch das Glücksrad',
+    items: [
+      'Der Reiter «Shuffle» enthält jetzt nur noch das Glücksrad (🎡). Spielautomat und Rubbellos wurden entfernt.',
+    ],
+  },
+  {
     id: '2026-10-25',
     title: 'Daily-Shuffle, Standardliste und neue Hintergrundfarben',
     items: [

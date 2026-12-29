@@ -14,16 +14,7 @@ import { PRIORITY_LABEL } from '../../lib/types';
 import { useEditor } from '../tasks/EditorContext';
 import { Confetti } from './Confetti';
 import { LuckyWheel } from './LuckyWheel';
-import { ScratchCard } from './ScratchCard';
-import { SlotMachine } from './SlotMachine';
 import { useReducedMotion } from './useReducedMotion';
-
-type Mode = 'slot' | 'wheel' | 'scratch';
-const MODES: { key: Mode; icon: string; label: string; action: string }[] = [
-  { key: 'slot', icon: '🎰', label: 'Automat', action: 'Hebel ziehen' },
-  { key: 'wheel', icon: '🎡', label: 'Glücksrad', action: 'Rad drehen' },
-  { key: 'scratch', icon: '🎟️', label: 'Rubbellos', action: 'Neues Los ziehen' },
-];
 
 const chip = (on: boolean) =>
   `h-10 rounded-xl px-3 text-sm font-medium ${on ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white'}`;
@@ -37,7 +28,6 @@ export function ShufflePage() {
   const snackbar = useSnackbar();
   const reduced = useReducedMotion();
 
-  const [mode, setMode] = useState<Mode>('slot');
   const [scope, setScope] = useState<ShuffleScope>('heute');
   const [weighted, setWeighted] = useState(true);
   const [runId, setRunId] = useState(0);
@@ -51,7 +41,6 @@ export function ShufflePage() {
   const winnerId = plan?.winner.id ?? null;
   const winner = tasks.find((t) => t.id === winnerId) ?? null;
   const list = lists.find((l) => l.id === winner?.list_id);
-  const current = MODES.find((m) => m.key === mode)!;
 
   function draw() {
     const next = pickTask(pool, { weighted, exclude: winnerId });
@@ -60,13 +49,6 @@ export function ShufflePage() {
     setFinished(null);
     setPhase('spinning');
     setRunId((n) => n + 1);
-  }
-
-  function pickMode(m: Mode) {
-    setMode(m);
-    setPhase('idle');
-    setPlan(null);
-    setRunId(0);
   }
 
   function onDone() {
@@ -98,24 +80,10 @@ export function ShufflePage() {
   return (
     <section className="mx-auto max-w-xl pb-6">
       <PageHeader
-        title="🎰 Daily-Shuffle"
+        title="🎡 Daily-Shuffle"
         subtitle="Das Glück entscheidet, was als Nächstes dran ist."
       />
       <div className="flex flex-col gap-4 px-4">
-        <div role="group" aria-label="Spielart" className="grid grid-cols-3 gap-2">
-          {MODES.map((m) => (
-            <button
-              key={m.key}
-              aria-pressed={mode === m.key}
-              disabled={spinning}
-              onClick={() => pickMode(m.key)}
-              className={`${chip(mode === m.key)} disabled:opacity-60`}
-            >
-              {m.icon} {m.label}
-            </button>
-          ))}
-        </div>
-
         <div className="rounded-2xl bg-white p-3 shadow-sm dark:bg-slate-800">
           <div role="group" aria-label="Topf" className="flex flex-wrap gap-2">
             <button
@@ -157,26 +125,13 @@ export function ShufflePage() {
           </p>
         ) : (
           <>
-            {mode === 'slot' && (
-              <SlotMachine key={runId} plan={plan} reduced={reduced} onDone={onDone} />
-            )}
-            {mode === 'wheel' && (
-              <LuckyWheel
-                key={runId}
-                idle={pool.slice(0, 10)}
-                plan={plan}
-                reduced={reduced}
-                onDone={onDone}
-              />
-            )}
-            {mode === 'scratch' &&
-              (winner && runId > 0 ? (
-                <ScratchCard key={runId} winner={winner} reduced={reduced} onDone={onDone} />
-              ) : (
-                <div className="mx-auto flex h-44 w-full max-w-sm items-center justify-center rounded-2xl bg-gradient-to-br from-slate-300 to-slate-400 text-center font-semibold text-slate-900 shadow-xl ring-4 ring-slate-500">
-                  🎟️ Zieh ein Los und rubble es frei
-                </div>
-              ))}
+            <LuckyWheel
+              key={runId}
+              idle={pool.slice(0, 10)}
+              plan={plan}
+              reduced={reduced}
+              onDone={onDone}
+            />
             <button
               onClick={draw}
               disabled={spinning}
@@ -184,7 +139,7 @@ export function ShufflePage() {
             >
               {spinning
                 ? '… das Glück entscheidet …'
-                : `${current.icon} ${showResult ? 'Nochmal: ' : ''}${current.action}`}
+                : `🎡 ${showResult ? 'Nochmal: ' : ''}Rad drehen`}
             </button>
           </>
         )}

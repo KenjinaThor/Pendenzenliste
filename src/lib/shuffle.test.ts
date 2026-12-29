@@ -98,11 +98,10 @@ describe('Glücksrad', () => {
 });
 
 describe('makePlan', () => {
-  it('legt Walzen, Rad und Streuung fest', () => {
+  it('legt Rad und Streuung fest', () => {
     const pool = ['a', 'b', 'c', 'd'].map((id) => make(id));
     const plan = makePlan(pool, pool[2], () => 0.5);
     expect(plan.winner.id).toBe('c');
-    expect(plan.reelTitles.sort()).toEqual(['a', 'b', 'd']);
     expect(plan.segments.some((t) => t.id === 'c')).toBe(true);
     expect(plan.jitter).toBe(0);
   });
