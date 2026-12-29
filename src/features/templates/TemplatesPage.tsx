@@ -110,7 +110,9 @@ function TemplateEditor({ template, onClose }: { template: Template | null; onCl
 }
 
 export function TemplatesPage() {
-  const { data: templates = [], isPending } = useTemplates();
+  const { data: allTemplates = [], isPending } = useTemplates();
+  // Standardaufgaben des Wochenplaners (mit Schritten) werden dort verwaltet
+  const templates = allTemplates.filter((t) => !t.payload.plan);
   const del = useDeleteTemplate();
   const { newTask } = useEditor();
   const [editing, setEditing] = useState<Template | 'new' | null>(null);

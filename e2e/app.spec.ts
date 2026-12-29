@@ -1348,3 +1348,87 @@ test('Einstellungen werden ersatzweise auf dem Gerät gespeichert, wenn die Date
   await expect(page.getByText(/nur auf diesem Gerät/)).toBeVisible();
   await expect(box).not.toBeChecked();
 });
+
+test.describe('Wochenplaner', () => {
+  test('mehrteilige Standardaufgabe einplanen: Aufwand, Wartezeit, Aufwand', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await expect(page.getByRole('link', { name: /Persönlich/ })).toBeVisible(); // erste Liste abwarten
+    await page.goto('/Pendenzenliste/#/wochenplaner');
+    await expect(page.getByText(/^KW \d+\/\d{4}/)).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Standardaufgaben' }).click();
+    await page.getByRole('button', { name: '＋ Neu' }).click();
+    const edit = page.getByRole('dialog');
+    await edit.getByLabel('Name der Standardaufgabe').fill('Wäsche waschen');
+    await edit.getByLabel('Bezeichnung von Schritt 1').fill('In die Maschine');
+    await edit.getByLabel('Minuten von Schritt 1').fill('10');
+    await edit.getByRole('button', { name: '＋ Wartezeit' }).click();
+    await edit.getByLabel('Bezeichnung von Schritt 2').fill('Waschen');
+    await edit.getByLabel('Minuten von Schritt 2').fill('150');
+    await edit.getByRole('button', { name: '＋ Aufwand' }).click();
+    await edit.getByLabel('Bezeichnung von Schritt 3').fill('Aufhängen');
+    await edit.getByLabel('Minuten von Schritt 3').fill('15');
+    await edit.getByLabel('Feste Startzeit').fill('10:00');
+    await edit.getByRole('button', { name: 'Speichern', exact: true }).click();
+    await expect(edit).toBeHidden();
+    await expect(
+      page.getByText('Aufwand 25 min · Wartezeit 2 h 30 min · fix um 10:00 Uhr'),
+    ).toBeVisible();
+
+    // Einplanen: feste Zeit ist nur ein Vorschlag und lässt sich ändern
+    await page.getByRole('button', { name: 'Einplanen', exact: true }).first().click();
+    const dlg = page.getByRole('dialog');
+    await expect(dlg.getByLabel('Beginn (Uhr)')).toHaveValue('10:00');
+    await dlg.getByLabel('Beginn (Uhr)').fill('11:00');
+    await expect(dlg.getByText('13:40–13:55 Uhr · Aufwand')).toBeVisible();
+    await expect(dlg.getByText('11:10–13:40 Uhr · du bist frei')).toBeVisible();
+    await dlg.getByRole('button', { name: 'Einplanen', exact: true }).click();
+    await expect(dlg).toBeHidden();
+
+    await expect.poll(() => db.tasks.filter((t) => t.plan_group).length).toBe(2);
+    const parts = db.tasks
+      .filter((t) => t.plan_group)
+      .sort((a, b) => String(a.due_at).localeCompare(String(b.due_at)));
+    expect(parts.map((t) => t.title)).toEqual([
+      'Wäsche waschen: In die Maschine',
+      'Wäsche waschen: Aufhängen',
+    ]);
+    expect(parts.map((t) => [t.duration_min, new Date(t.due_at as string).getHours()])).toEqual([
+      [10, 11],
+      [15, 13],
+    ]);
+    expect(parts[0].plan_group).toBe(parts[1].plan_group);
+
+    await page.getByRole('tab', { name: 'Woche' }).click();
+    await expect(page.getByRole('button', { name: /Wäsche waschen: Aufhängen/ })).toBeVisible();
+    await expect(page.getByLabel('Wartezeit Wäsche waschen')).toBeVisible();
+  });
+
+  test('Arbeitszeiten pro Wochentag und vorhandene Pendenz einplanen', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.getByLabel('Pendenz schnell erfassen').fill('Steuern prüfen');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Steuern prüfen', { exact: true })).toBeVisible();
+    await page.goto('/Pendenzenliste/#/wochenplaner');
+
+    await page.getByRole('tab', { name: 'Arbeitszeiten' }).click();
+    await page.getByLabel('Montag', { exact: true }).check();
+    await page.getByLabel('Montag von').fill('09:00');
+    await page.getByLabel('Montag bis').fill('21:00');
+    await expect
+      .poll(() => (db.profile as { work_hours?: Record<string, unknown> }).work_hours?.mo)
+      .toEqual({ from: '09:00', to: '21:00' });
+
+    await page.getByRole('tab', { name: 'Woche' }).click();
+    await page.getByRole('button', { name: '＋ Einplanen' }).click();
+    const dlg = page.getByRole('dialog');
+    await dlg.getByRole('button', { name: 'Vorhandene Pendenz' }).click();
+    await dlg.getByLabel('Beginn (Uhr)').fill('14:30');
+    await dlg.getByLabel('Dauer (min)').fill('90');
+    await dlg.getByRole('button', { name: 'Einplanen', exact: true }).click();
+    await expect
+      .poll(() => db.tasks.find((t) => t.title === 'Steuern prüfen')?.duration_min)
+      .toBe(90);
+    await expect(page.getByRole('button', { name: /Steuern prüfen/ })).toBeVisible();
+  });
+});

@@ -76,6 +76,9 @@ export function NavContent() {
         <NavLink to="/shuffle" className={link}>
           <span aria-hidden>🎰</span> Daily-Shuffle
         </NavLink>
+        <NavLink to="/wochenplaner" className={link}>
+          <span aria-hidden>🗓️</span> Wochenplaner
+        </NavLink>
         <NavLink to="/kalenderansicht" className={link}>
           <span aria-hidden>📅</span> Kalender
         </NavLink>

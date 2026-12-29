@@ -170,6 +170,8 @@ export interface TaskInput {
   repeat_mode?: 'fixed' | 'after_completion';
   repeat_after_days?: number | null;
   in_calendar?: boolean;
+  /** Kennung der zusammengehörenden Teile einer mehrteiligen Aufgabe (Wochenplaner) */
+  plan_group?: string | null;
 }
 
 type TaskPatch = Partial<Omit<Task, 'id' | 'subtasks' | 'tags'>>;
@@ -783,6 +785,7 @@ export function useUpdateProfile(userId: string | undefined) {
           | 'daily_digest_time'
           | 'calendar_default'
           | 'default_list_id'
+          | 'work_hours'
         >
       >,
     ) => {

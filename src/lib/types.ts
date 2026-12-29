@@ -27,6 +27,8 @@ export interface Task {
   focus_date: string | null;
   /** erscheint im Kalender-Abo (fehlt bei älteren Datenbanken = ja) */
   in_calendar?: boolean;
+  /** gleiche Kennung bei den Teilen einer mehrteiligen Aufgabe aus dem Wochenplaner */
+  plan_group?: string | null;
   completed_at: string | null;
   deleted_at: string | null;
   position: number;
@@ -145,6 +147,8 @@ export interface MyProfile {
   calendar_default?: boolean;
   /** Standardliste für neue Pendenzen (fehlt bei älteren Datenbanken) */
   default_list_id?: string | null;
+  /** Produktive Zeit pro Wochentag für den Wochenplaner (fehlt = nicht festgelegt) */
+  work_hours?: unknown;
 }
 
 export interface SavedFilter {
@@ -161,6 +165,21 @@ export interface TemplatePayload {
   duration_min: number | null;
   tags: string[];
   subtasks: string[];
+  /** Standardaufgabe für den Wochenplaner (Schritte mit Aufwand und Wartezeit); fehlt bei normalen Vorlagen */
+  plan?: PlanSpec;
+}
+
+/** Ein Schritt einer Standardaufgabe: Aufwand (man arbeitet) oder Wartezeit (Zeit für anderes frei) */
+export interface PlanStep {
+  label: string;
+  minutes: number;
+  kind: 'work' | 'wait';
+}
+
+export interface PlanSpec {
+  steps: PlanStep[];
+  /** feste Startzeit HH:MM beim Erfassen; beim Einplanen änderbar */
+  fixed_time: string | null;
 }
 
 export interface Template {

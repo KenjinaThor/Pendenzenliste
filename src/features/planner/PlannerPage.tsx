@@ -1,0 +1,287 @@
+import { useMemo, useState } from 'react';
+import { PageHeader } from '../../components/PageHeader';
+import { useMyProfile, useTasks } from '../../lib/api';
+import { weekDays, weekStart } from '../../lib/calendarGrid';
+import { addDays, formatTime, startOfDay, toDateInput } from '../../lib/dates';
+import { holidaysFor } from '../../lib/holidays';
+import {
+  blocksForDay,
+  dayKeyOf,
+  ghostOnDay,
+  isoWeek,
+  layoutBlocks,
+  minToTime,
+  timeToMin,
+  visibleHours,
+  waitGhosts,
+} from '../../lib/planner';
+import { useAuth } from '../auth/AuthProvider';
+import { useEditor } from '../tasks/EditorContext';
+import { PlanDialog } from './PlanDialog';
+import { StandardTasks } from './StandardTasks';
+import { useWorkHours } from './useWorkHours';
+import { WorkHoursEditor } from './WorkHoursEditor';
+
+const HOUR_PX = 48;
+const SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+type Tab = 'woche' | 'standard' | 'zeiten';
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'woche', label: 'Woche' },
+  { key: 'standard', label: 'Standardaufgaben' },
+  { key: 'zeiten', label: 'Arbeitszeiten' },
+];
+
+const dm = (d: Date) =>
+  `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
+
+interface DialogState {
+  day: string;
+  time: string;
+  templateId?: string;
+}
+
+/** Wochenplaner: Stundenplan der Woche (Schweizer Darstellung: Montag zuerst, 24 h, KW, Feiertage nach Kanton). */
+export function PlannerPage() {
+  const { data: tasks = [] } = useTasks();
+  const { session } = useAuth();
+  const { data: profile } = useMyProfile(session?.user.id);
+  const { hours, save } = useWorkHours();
+  const { openTask } = useEditor();
+  const [tab, setTab] = useState<Tab>('woche');
+  const [anchor, setAnchor] = useState(() => startOfDay(new Date()));
+  const [dialog, setDialog] = useState<DialogState | null>(null);
+
+  const days = weekDays(anchor);
+  const today = toDateInput(new Date());
+  const { week, year } = isoWeek(days[0]);
+  const canton = profile?.canton ?? 'SG';
+  const holidays = useMemo(() => {
+    const years = new Set(days.map((d) => d.getFullYear()));
+    return new Map([...years].flatMap((y) => [...holidaysFor(y, canton)]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anchor, canton]);
+  const ghosts = useMemo(() => waitGhosts(tasks), [tasks]);
+  const range = visibleHours(days, tasks, hours);
+  const gridHours = Array.from({ length: range.to - range.from }, (_, i) => range.from + i);
+  const height = gridHours.length * HOUR_PX;
+
+  const step = (n: number) => setAnchor((a) => weekStart(addDays(a, n * 7)));
+
+  function openSlot(day: Date, e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const minutes = Math.round(((e.clientY - rect.top) / HOUR_PX) * 4) * 15 + range.from * 60;
+    setDialog({ day: toDateInput(day), time: minToTime(Math.min(minutes, 23 * 60 + 45)) });
+  }
+
+  return (
+    <section className="mx-auto max-w-6xl pb-6">
+      <PageHeader
+        title="🗓️ Wochenplaner"
+        subtitle="Plane deine Pendenzen mit Dauer in den Tag."
+        action={
+          tab === 'woche' ? (
+            <button
+              onClick={() => setDialog({ day: today, time: '09:00' })}
+              className="h-10 rounded-xl bg-brand-600 px-4 text-sm font-medium text-white"
+            >
+              ＋ Einplanen
+            </button>
+          ) : undefined
+        }
+      />
+      <div role="tablist" aria-label="Bereich" className="mx-4 mb-3 grid grid-cols-3 gap-2">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className={`h-10 rounded-xl text-sm font-medium ${tab === t.key ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'standard' && (
+        <div className="px-4">
+          <StandardTasks
+            onPlan={(id) => setDialog({ day: today, time: '09:00', templateId: id })}
+          />
+        </div>
+      )}
+      {tab === 'zeiten' && (
+        <div className="px-4">
+          <WorkHoursEditor hours={hours} onChange={save} />
+        </div>
+      )}
+
+      {tab === 'woche' && (
+        <div className="px-2 md:px-4">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex gap-1">
+              <button
+                aria-label="Vorherige Woche"
+                onClick={() => step(-1)}
+                className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-700"
+              >
+                ‹
+              </button>
+              <button
+                aria-label="Nächste Woche"
+                onClick={() => step(1)}
+                className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-700"
+              >
+                ›
+              </button>
+              <button
+                onClick={() => setAnchor(startOfDay(new Date()))}
+                className="h-10 rounded-xl bg-slate-100 px-3 text-sm font-medium dark:bg-slate-700"
+              >
+                Heute
+              </button>
+            </div>
+            <p className="text-sm font-semibold" aria-live="polite">
+              KW {week}/{year} · {dm(days[0])}–{dm(days[6])}
+              {days[6].getFullYear()}
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl bg-white shadow-sm dark:bg-slate-800">
+            <div className="min-w-[720px]">
+              <div className="grid grid-cols-[3rem_repeat(7,1fr)] border-b border-slate-200 dark:border-slate-700">
+                <div />
+                {days.map((d, i) => {
+                  const key = toDateInput(d);
+                  const holiday = holidays.get(key);
+                  return (
+                    <div
+                      key={key}
+                      className={`px-1 py-1.5 text-center text-xs ${key === today ? 'font-bold text-indigo-700 dark:text-indigo-300' : ''}`}
+                    >
+                      <p>
+                        {SHORT[i]} {d.getDate()}.
+                      </p>
+                      {holiday && (
+                        <p
+                          className="truncate text-[10px] font-medium text-red-800 dark:text-red-300"
+                          title={holiday}
+                        >
+                          {holiday}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="grid grid-cols-[3rem_repeat(7,1fr)]">
+                <div className="relative" style={{ height }}>
+                  {gridHours.map((h) => (
+                    <span
+                      key={h}
+                      className="absolute right-1 -translate-y-2 text-[10px] text-slate-600 dark:text-slate-400"
+                      style={{ top: (h - range.from) * HOUR_PX }}
+                    >
+                      {String(h).padStart(2, '0')}:00
+                    </span>
+                  ))}
+                </div>
+                {days.map((d) => {
+                  const key = toDateInput(d);
+                  const wh = hours[dayKeyOf(d)];
+                  const blocks = blocksForDay(tasks, d);
+                  const layout = layoutBlocks(blocks);
+                  const top = (min: number) => ((min - range.from * 60) / 60) * HOUR_PX;
+                  return (
+                    <div
+                      key={key}
+                      data-testid={`tag-${key}`}
+                      onClick={(e) => openSlot(d, e)}
+                      className={`relative cursor-pointer border-l border-slate-200 dark:border-slate-700 ${Object.keys(hours).length > 0 && !wh ? 'bg-slate-100 dark:bg-slate-900' : ''}`}
+                      style={{ height }}
+                    >
+                      {wh && (
+                        <>
+                          <div
+                            aria-hidden
+                            className="absolute inset-x-0 top-0 bg-slate-200/70 dark:bg-slate-900/70"
+                            style={{ height: Math.max(0, top(timeToMin(wh.from)!)) }}
+                          />
+                          <div
+                            aria-hidden
+                            className="absolute inset-x-0 bg-slate-200/70 dark:bg-slate-900/70"
+                            style={{ top: top(timeToMin(wh.to)!), bottom: 0 }}
+                          />
+                        </>
+                      )}
+                      {gridHours.map((h) => (
+                        <div
+                          key={h}
+                          aria-hidden
+                          className="absolute inset-x-0 border-t border-slate-200 dark:border-slate-700"
+                          style={{ top: (h - range.from) * HOUR_PX }}
+                        />
+                      ))}
+                      {ghosts.map((g) => {
+                        const part = ghostOnDay(g, d);
+                        return part ? (
+                          <div
+                            key={`${g.group}-${part.start}`}
+                            aria-label={`Wartezeit ${g.title}`}
+                            className="pointer-events-none absolute inset-x-1 rounded-lg border border-dashed border-indigo-400 bg-indigo-50/60 px-1 text-[10px] text-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-100"
+                            style={{
+                              top: top(part.start),
+                              height: ((part.end - part.start) / 60) * HOUR_PX,
+                            }}
+                          >
+                            ⏳ Wartezeit: du bist frei
+                          </div>
+                        ) : null;
+                      })}
+                      {blocks.map((b) => {
+                        const pos = layout.get(b.task.id)!;
+                        const done = b.task.status === 'done';
+                        return (
+                          <button
+                            key={b.task.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openTask(b.task.id);
+                            }}
+                            title={`${b.task.title} (${formatTime(new Date(b.task.due_at!))} Uhr)`}
+                            className={`absolute overflow-hidden rounded-lg border px-1 text-left text-[11px] leading-tight ${done ? 'border-slate-300 bg-slate-200 text-slate-700 line-through dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200' : 'border-indigo-700 bg-indigo-600 text-white'}`}
+                            style={{
+                              top: top(b.start),
+                              height: Math.max(18, ((b.end - b.start) / 60) * HOUR_PX - 1),
+                              left: `calc(${(pos.col / pos.cols) * 100}% + 2px)`,
+                              width: `calc(${100 / pos.cols}% - 4px)`,
+                            }}
+                          >
+                            <span className="font-semibold">{b.task.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+          <p className="mt-2 px-1 text-xs text-slate-600 dark:text-slate-400">
+            Tippe auf eine freie Stelle, um dort etwas einzuplanen. Abgedunkelt ist Zeit ausserhalb
+            deiner Arbeitszeiten. Pendenzen ohne Dauer zählen 30 Minuten.
+          </p>
+        </div>
+      )}
+
+      {dialog && (
+        <PlanDialog
+          day={dialog.day}
+          time={dialog.time}
+          templateId={dialog.templateId}
+          onClose={() => setDialog(null)}
+        />
+      )}
+    </section>
+  );
+}

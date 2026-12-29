@@ -1,3 +1,4 @@
+import { normalizePlan } from './planner';
 import type { Priority, Task, TemplatePayload } from './types';
 
 const PRIORITIES: Priority[] = ['low', 'medium', 'high'];
@@ -28,6 +29,7 @@ export function normalizePayload(raw: unknown): TemplatePayload {
     duration_min: typeof r.duration_min === 'number' && r.duration_min > 0 ? r.duration_min : null,
     tags: strings(r.tags),
     subtasks: strings(r.subtasks),
+    ...(normalizePlan(r.plan) ? { plan: normalizePlan(r.plan) } : {}),
   };
 }
 

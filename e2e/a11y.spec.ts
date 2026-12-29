@@ -99,6 +99,7 @@ for (const scheme of ['light', 'dark'] as const) {
       ['Import und Export', '#/daten'],
       ['Mitteilungen', '#/mitteilungen'],
       ['Daily-Shuffle', '#/shuffle'],
+      ['Wochenplaner', '#/wochenplaner'],
       ['Papierkorb', '#/papierkorb'],
     ] as const) {
       test(name, async ({ page }) => {
