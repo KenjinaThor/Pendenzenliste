@@ -3,12 +3,20 @@ import { PageHeader } from '../../components/PageHeader';
 import { Sheet } from '../../components/Sheet';
 import { useDeleteTemplate, useSaveTemplate, useTemplates } from '../../lib/api';
 import { parseSubtaskLines } from '../../lib/templates';
-import { PRIORITY_LABEL, type Priority, type Template } from '../../lib/types';
+import { normalizePlan, planOf, workMinutes } from '../../lib/planner';
+import { StepsEditor } from '../planner/StepsEditor';
+import { PRIORITY_LABEL, type PlanStep, type Priority, type Template } from '../../lib/types';
 import { useEditor } from '../tasks/EditorContext';
 
 const field = 'h-12 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900';
 
-function TemplateEditor({ template, onClose }: { template: Template | null; onClose: () => void }) {
+export function TemplateEditor({
+  template,
+  onClose,
+}: {
+  template: Template | null;
+  onClose: () => void;
+}) {
   const save = useSaveTemplate();
   const [name, setName] = useState(template?.name ?? '');
   const [title, setTitle] = useState(template?.payload.title ?? '');
@@ -17,9 +25,14 @@ function TemplateEditor({ template, onClose }: { template: Template | null; onCl
   const [tags, setTags] = useState((template?.payload.tags ?? []).join(', '));
   const [subtasks, setSubtasks] = useState((template?.payload.subtasks ?? []).join('\n'));
 
+  const initial = planOf(template?.payload ?? { duration_min: null });
+  const [steps, setSteps] = useState<PlanStep[]>(initial.steps);
+  const [fixed, setFixed] = useState(initial.fixed_time ?? '');
+  const plan = normalizePlan({ steps, fixed_time: fixed || null });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !plan) return;
     await save.mutateAsync({
       id: template?.id,
       name: name.trim(),
@@ -27,12 +40,13 @@ function TemplateEditor({ template, onClose }: { template: Template | null; onCl
         title: title.trim() || name.trim(),
         notes_md: notes,
         priority,
-        duration_min: template?.payload.duration_min ?? null,
+        duration_min: workMinutes(plan.steps),
         tags: tags
           .split(',')
           .map((t) => t.trim().replace(/^#/, ''))
           .filter(Boolean),
         subtasks: parseSubtaskLines(subtasks),
+        plan,
       },
     });
     onClose();
@@ -93,13 +107,20 @@ function TemplateEditor({ template, onClose }: { template: Template | null; onCl
           onChange={(e) => setSubtasks(e.target.value)}
           className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900"
         />
+        <h3 className="text-sm font-semibold">Dauer &amp; Wochenplaner</h3>
+        <StepsEditor steps={steps} setSteps={setSteps} fixed={fixed} setFixed={setFixed} />
+        {!plan && (
+          <p className="text-sm text-amber-800 dark:text-amber-300">
+            Mindestens ein Schritt «Aufwand» mit mehr als 0 Minuten ist nötig.
+          </p>
+        )}
         {save.error && (
           <p role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-800">
             {(save.error as Error).message}
           </p>
         )}
         <button
-          disabled={!name.trim() || save.isPending}
+          disabled={!name.trim() || !plan || save.isPending}
           className="h-12 rounded-xl bg-brand-600 font-medium text-white disabled:opacity-60"
         >
           Speichern
@@ -110,9 +131,7 @@ function TemplateEditor({ template, onClose }: { template: Template | null; onCl
 }
 
 export function TemplatesPage() {
-  const { data: allTemplates = [], isPending } = useTemplates();
-  // Standardaufgaben des Wochenplaners (mit Schritten) werden dort verwaltet
-  const templates = allTemplates.filter((t) => !t.payload.plan);
+  const { data: templates = [], isPending } = useTemplates();
   const del = useDeleteTemplate();
   const { newTask } = useEditor();
   const [editing, setEditing] = useState<Template | 'new' | null>(null);

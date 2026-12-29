@@ -1359,7 +1359,7 @@ test.describe('Wochenplaner', () => {
     await page.getByRole('tab', { name: 'Standardaufgaben' }).click();
     await page.getByRole('button', { name: '＋ Neu' }).click();
     const edit = page.getByRole('dialog');
-    await edit.getByLabel('Name der Standardaufgabe').fill('Wäsche waschen');
+    await edit.getByLabel('Name der Vorlage').fill('Wäsche waschen');
     await edit.getByLabel('Bezeichnung von Schritt 1').fill('In die Maschine');
     await edit.getByLabel('Minuten von Schritt 1').fill('10');
     await edit.getByRole('button', { name: '＋ Wartezeit' }).click();

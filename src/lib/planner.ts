@@ -58,6 +58,16 @@ export function normalizePlan(raw: unknown): PlanSpec | undefined {
   return { steps, fixed_time: fixed === null ? null : minToTime(fixed) };
 }
 
+/** Plan einer Vorlage: gespeicherte Schritte, sonst ein Aufwand-Schritt mit der Dauer der Vorlage (oder 30 min). */
+export function planOf(payload: { duration_min: number | null; plan?: unknown }): PlanSpec {
+  return (
+    normalizePlan(payload.plan) ?? {
+      steps: [{ label: '', minutes: payload.duration_min ?? DEFAULT_MINUTES, kind: 'work' }],
+      fixed_time: null,
+    }
+  );
+}
+
 export const workMinutes = (steps: PlanStep[]) =>
   steps.filter((s) => s.kind === 'work').reduce((a, s) => a + s.minutes, 0);
 export const waitMinutes = (steps: PlanStep[]) =>

@@ -61,8 +61,7 @@ export function TaskEditor({
   const perms = usePermissions();
   const settings = useAppSettings();
 
-  const { data: allTemplates = [] } = useTemplates();
-  const templates = allTemplates.filter((t) => !t.payload.plan);
+  const { data: templates = [] } = useTemplates();
   const saveTemplate = useSaveTemplate();
   const startTemplate = !existing
     ? templates.find((t) => t.id === defaults?.templateId)?.payload

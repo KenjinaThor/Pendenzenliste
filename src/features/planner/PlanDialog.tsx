@@ -4,7 +4,7 @@ import { useCreateTask, useLists, useTasks, useTemplates, useUpdateTask } from '
 import {
   atTime,
   formatMinutes,
-  normalizePlan,
+  planOf,
   planSegments,
   stepTitle,
   timeToMin,
@@ -31,7 +31,7 @@ function StandardForm({
   const { data: lists = [] } = useLists();
   const perms = usePermissions();
   const { defaultListId } = useAppSettings();
-  const plan = normalizePlan(template.payload.plan)!;
+  const plan = planOf(template.payload);
   // Beim Abrufen ist die feste Zeit nur ein Vorschlag und bleibt änderbar
   const [date, setDate] = useState(day);
   const [start, setStart] = useState(plan.fixed_time ?? time);
@@ -262,7 +262,7 @@ export function PlanDialog({
   onClose: () => void;
 }) {
   const { data = [] } = useTemplates();
-  const standards = data.filter((t) => t.payload.plan);
+  const standards = data;
   const [kind, setKind] = useState<'standard' | 'existing'>(
     templateId || standards.length > 0 ? 'standard' : 'existing',
   );
@@ -293,7 +293,7 @@ export function PlanDialog({
         {kind === 'standard' ? (
           standards.length === 0 ? (
             <p className="py-6 text-center text-slate-600 dark:text-slate-400">
-              Noch keine Standardaufgaben. Lege sie im Reiter «Standardaufgaben» an.
+              Noch keine Vorlagen. Lege sie im Reiter «Standardaufgaben» an.
             </p>
           ) : (
             <>

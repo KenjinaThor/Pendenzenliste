@@ -10,12 +10,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-29-3',
+    title: 'Standardaufgaben = Vorlagen',
+    items: [
+      'Standardaufgaben erfasst du jetzt als Vorlagen (Menü «Vorlagen»): neu mit Dauer, optionaler fester Startzeit und mehreren Schritten (Aufwand / Wartezeit).',
+      'Alle Vorlagen lassen sich im Wochenplaner einplanen und beim Erfassen einer Pendenz wählen.',
+    ],
+  },
+  {
     id: '2026-12-29-2',
     title: 'Neu: Wochenplaner',
     items: [
       'Neue Rubrik «Wochenplaner» (Reiter «Planer», am PC im Menü): ein Stundenplan der Woche im Schweizer Format – Montag zuerst, 24-Stunden-Zeit, Kalenderwoche und Feiertage deines Kantons.',
       'Pendenzen bekommen eine Dauer und werden in den Tag eingeplant. Tippe auf eine freie Stelle oder auf «＋ Einplanen».',
-      'Standardaufgaben: einmal erfassen (mit Dauer und optional fester Startzeit), später abrufen. Dauer und Startzeit sind beim Einplanen änderbar.',
+      'Standardaufgaben sind jetzt deine Vorlagen: Beim Erfassen einer Vorlage (Menü «Vorlagen» oder Reiter «Standardaufgaben») gibst du Dauer, optional eine feste Startzeit und bei Bedarf mehrere Schritte an. Beim Einplanen sind Dauer und Startzeit änderbar.',
       'Mehrteilige Aufgaben, z. B. Wäsche waschen: 10 min Aufwand, 2 h 30 min Wartezeit (du bist frei), danach 15 min aufhängen. Die Wartezeit wird im Plan schraffiert angezeigt.',
       'Arbeitszeiten pro Wochentag (optional, z. B. 09:00–21:00 Uhr): Zeit ausserhalb wird abgedunkelt.',
       'Einmalig nötig: die neue Datei im Ordner supabase/migrations in Supabase ausführen (siehe Anleitung im Chat). Bis dahin werden die Arbeitszeiten nur auf diesem Gerät gespeichert.',
