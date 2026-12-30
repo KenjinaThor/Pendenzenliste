@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { EffortPicker } from '../../components/EffortPicker';
 import { Sheet } from '../../components/Sheet';
 import { useCreateTask, useLists, useTasks, useTemplates, useUpdateTask } from '../../lib/api';
 import {
@@ -250,6 +251,107 @@ function ExistingForm({ day, time, onClose }: { day: string; time: string; onClo
   );
 }
 
+function OwnForm({ day, time, onClose }: { day: string; time: string; onClose: () => void }) {
+  const create = useCreateTask();
+  const { data: lists = [] } = useLists();
+  const perms = usePermissions();
+  const { defaultListId } = useAppSettings();
+  const writable = lists.filter((l) => perms.canEdit(l.id));
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState(day);
+  const [start, setStart] = useState(time);
+  const [minutes, setMinutes] = useState(30);
+  const [effort, setEffort] = useState<number | null>(null);
+  const [listId, setListId] = useState(defaultListId ?? writable[0]?.id ?? '');
+  const ok =
+    title.trim() !== '' && timeToMin(start) !== null && date !== '' && minutes > 0 && listId !== '';
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!ok) return;
+    create({
+      list_id: listId,
+      title: title.trim(),
+      due_at: atTime(date, start).toISOString(),
+      due_all_day: false,
+      duration_min: minutes,
+      effort,
+    });
+    onClose();
+  }
+
+  return (
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3 pt-2">
+      <input
+        autoFocus
+        aria-label="Titel der Aufgabe"
+        placeholder="Eigene Aufgabe (z. B. Mittagspause, Sport)"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        className={input}
+      />
+      <div className="grid grid-cols-3 gap-2">
+        <label className="col-span-3 flex flex-col gap-1 text-sm sm:col-span-1">
+          Datum
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className={input}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Beginn (Uhr)
+          <input
+            type="time"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+            className={input}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Dauer (min)
+          <input
+            type="number"
+            min={0}
+            max={1440}
+            step={5}
+            inputMode="numeric"
+            value={minutes}
+            onChange={(e) => setMinutes(Math.max(0, Number(e.target.value) || 0))}
+            className={input}
+          />
+        </label>
+      </div>
+      <div>
+        <p className="mb-2 text-sm font-medium">Belastung</p>
+        <EffortPicker value={effort} onChange={setEffort} />
+      </div>
+      <label className="flex flex-col gap-1 text-sm">
+        Liste
+        <select
+          value={listId}
+          onChange={(e) => setListId(e.target.value)}
+          className={input}
+          aria-label="Liste"
+        >
+          {writable.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        disabled={!ok}
+        className="h-12 rounded-xl bg-brand-600 font-medium text-white disabled:opacity-60"
+      >
+        Einplanen
+      </button>
+    </form>
+  );
+}
+
 /** «Einplanen»: eine Standardaufgabe (mit Schritten) oder eine vorhandene Pendenz in den Tag legen. */
 export function PlanDialog({
   day,
@@ -264,7 +366,7 @@ export function PlanDialog({
 }) {
   const { data = [] } = useTemplates();
   const standards = data;
-  const [kind, setKind] = useState<'standard' | 'existing'>(
+  const [kind, setKind] = useState<'standard' | 'existing' | 'own'>(
     templateId || standards.length > 0 ? 'standard' : 'existing',
   );
   const [chosen, setChosen] = useState(templateId ?? '');
@@ -273,10 +375,11 @@ export function PlanDialog({
   return (
     <Sheet title="Einplanen" onClose={onClose}>
       <div className="flex flex-col gap-3 pt-2">
-        <div role="group" aria-label="Was einplanen" className="grid grid-cols-2 gap-2">
+        <div role="group" aria-label="Was einplanen" className="grid grid-cols-3 gap-2">
           {(
             [
               ['standard', 'Standardaufgabe'],
+              ['own', 'Eigene Aufgabe'],
               ['existing', 'Vorhandene Pendenz'],
             ] as const
           ).map(([k, label]) => (
@@ -321,6 +424,8 @@ export function PlanDialog({
               )}
             </>
           )
+        ) : kind === 'own' ? (
+          <OwnForm day={day} time={time} onClose={onClose} />
         ) : (
           <ExistingForm day={day} time={time} onClose={onClose} />
         )}

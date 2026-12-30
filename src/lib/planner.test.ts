@@ -105,7 +105,7 @@ describe('Standardaufgaben', () => {
   });
 });
 
-describe('Arbeitszeiten', () => {
+describe('Produktivzeit', () => {
   it('übernimmt nur gültige Zeitfenster', () => {
     expect(
       normalizeWorkHours({
@@ -180,7 +180,7 @@ describe('Raster', () => {
     expect(ghostOnDay(g, new Date(2026, 11, 29))).toEqual({ start: 1320, end: 1440 });
     expect(ghostOnDay(g, new Date(2026, 11, 30))).toEqual({ start: 0, end: 120 });
   });
-  it('sichtbare Stunden wachsen mit Arbeitszeiten und Terminen', () => {
+  it('sichtbare Stunden wachsen mit Produktivzeit und Terminen', () => {
     expect(visibleHours([day], [], {})).toEqual({ from: 7, to: 20 });
     expect(visibleHours([day], [], { di: { from: '06:00', to: '22:30' } })).toEqual({
       from: 6,

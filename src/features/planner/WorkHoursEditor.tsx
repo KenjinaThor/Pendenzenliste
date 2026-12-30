@@ -2,7 +2,7 @@ import { DAY_KEYS, DAY_LABEL, type DayKey, type WorkHours } from '../../lib/plan
 
 const time = 'h-11 w-28 rounded-xl border border-slate-300 bg-white px-2 text-base text-slate-900';
 
-/** Produktive Zeit pro Wochentag (optional), ähnlich den Arbeitszeiten in Outlook. */
+/** Produktive Zeit pro Wochentag (optional), ähnlich den Betriebszeiten in Outlook. */
 export function WorkHoursEditor({
   hours,
   onChange,

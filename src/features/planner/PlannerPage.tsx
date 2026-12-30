@@ -30,7 +30,7 @@ type Tab = 'woche' | 'standard' | 'zeiten';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'woche', label: 'Woche' },
   { key: 'standard', label: 'Standardaufgaben' },
-  { key: 'zeiten', label: 'Arbeitszeiten' },
+  { key: 'zeiten', label: 'Produktivzeit' },
 ];
 
 const dm = (d: Date) =>
@@ -301,7 +301,7 @@ export function PlannerPage() {
           </div>
           <p className="mt-2 px-1 text-xs text-slate-600 dark:text-slate-400">
             Tippe auf eine freie Stelle, um dort etwas einzuplanen. Abgedunkelt ist Zeit ausserhalb
-            deiner Arbeitszeiten. Pendenzen ohne Dauer zählen 30 Minuten. Die Farbe zeigt die
+            deiner Produktivzeit. Pendenzen ohne Dauer zählen 30 Minuten. Die Farbe zeigt die
             Belastung von grün (sehr leicht) bis tiefviolett (extrem), der Punkt über dem Tag die
             durchschnittliche Belastung.
           </p>

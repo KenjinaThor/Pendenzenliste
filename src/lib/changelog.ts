@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-30',
+    title: 'Wochenplaner: eigene Aufgaben, Produktivzeit',
+    items: [
+      'Im Plan kannst du jetzt direkt eigene Aufgaben erfassen (z. B. Mittagspause, Sport): «＋ Einplanen» → «Eigene Aufgabe», mit Titel, Zeit, Dauer und Belastung. Sie erscheint auch in deinen Pendenzen.',
+      '«Arbeitszeit» heisst jetzt «Produktivzeit».',
+    ],
+  },
+  {
     id: '2026-12-29-4',
     title: 'Neu: Belastungsanzeige',
     items: [

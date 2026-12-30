@@ -1404,14 +1404,14 @@ test.describe('Wochenplaner', () => {
     await expect(page.getByLabel('Wartezeit Wäsche waschen')).toBeVisible();
   });
 
-  test('Arbeitszeiten pro Wochentag und vorhandene Pendenz einplanen', async ({ page }) => {
+  test('Produktivzeit pro Wochentag und vorhandene Pendenz einplanen', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 900 });
     await page.getByLabel('Pendenz schnell erfassen').fill('Steuern prüfen');
     await page.keyboard.press('Enter');
     await expect(page.getByText('Steuern prüfen', { exact: true })).toBeVisible();
     await page.goto('/Pendenzenliste/#/wochenplaner');
 
-    await page.getByRole('tab', { name: 'Arbeitszeiten' }).click();
+    await page.getByRole('tab', { name: 'Produktivzeit' }).click();
     await page.getByLabel('Montag', { exact: true }).check();
     await page.getByLabel('Montag von').fill('09:00');
     await page.getByLabel('Montag bis').fill('21:00');
@@ -1451,4 +1451,21 @@ test('Belastung 1–5 wählen, in der Liste farbig anzeigen und ändern', async 
   await dlg.getByRole('button', { name: 'Belastung 1: Sehr leicht' }).click();
   await dlg.getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect.poll(() => db.tasks.find((t) => t.title === 'Umzug organisieren')?.effort).toBe(1);
+});
+
+test('Wochenplaner: eigene Aufgabe direkt im Plan erfassen', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await expect(page.getByRole('link', { name: /Persönlich/ })).toBeVisible();
+  await page.goto('/Pendenzenliste/#/wochenplaner');
+  await page.getByRole('button', { name: '＋ Einplanen' }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByRole('button', { name: 'Eigene Aufgabe' }).click();
+  await dlg.getByLabel('Titel der Aufgabe').fill('Sport');
+  await dlg.getByLabel('Beginn (Uhr)').fill('17:00');
+  await dlg.getByLabel('Dauer (min)').fill('60');
+  await dlg.getByRole('button', { name: 'Belastung 4: Anstrengend' }).click();
+  await dlg.getByRole('button', { name: 'Einplanen', exact: true }).click();
+  await expect.poll(() => db.tasks.find((t) => t.title === 'Sport')?.duration_min).toBe(60);
+  expect(db.tasks.find((t) => t.title === 'Sport')?.effort).toBe(4);
+  await expect(page.getByRole('button', { name: /Sport/ })).toBeVisible();
 });

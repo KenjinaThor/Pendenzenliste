@@ -1,4 +1,4 @@
-// Wochenplaner: Rechnen mit Zeitblöcken, mehrteiligen Standardaufgaben und Arbeitszeiten (alles lokale Zeit,
+// Wochenplaner: Rechnen mit Zeitblöcken, mehrteiligen Standardaufgaben und Produktivzeit (alles lokale Zeit,
 // Woche ab Montag, 24-Stunden-Zeit – wie in der Schweiz üblich).
 import { addDays, startOfDay, toDateInput } from './dates';
 import type { PlanSpec, PlanStep, Task } from './types';
@@ -96,7 +96,7 @@ export function stepTitle(name: string, step: PlanStep, multi: boolean): string 
   return multi && step.label ? `${name}: ${step.label}` : name;
 }
 
-// ---------------------------------------------------------------- Arbeitszeiten
+// ---------------------------------------------------------------- Produktivzeit
 export const DAY_KEYS = ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'] as const;
 export type DayKey = (typeof DAY_KEYS)[number];
 export const DAY_LABEL: Record<DayKey, string> = {
@@ -216,7 +216,7 @@ export function ghostOnDay(g: Ghost, day: Date): { start: number; end: number } 
     : null;
 }
 
-/** Sichtbarer Stundenbereich: Standard 7–20 Uhr, erweitert um Arbeitszeiten und Termine. */
+/** Sichtbarer Stundenbereich: Standard 7–20 Uhr, erweitert um Produktivzeit und Termine. */
 export function visibleHours(
   days: Date[],
   tasks: Task[],
