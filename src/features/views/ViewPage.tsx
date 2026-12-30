@@ -81,7 +81,14 @@ export function ViewPage({ view }: { view: ViewKey }) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title={`${meta.icon} ${meta.label}`} />
+      <PageHeader
+        title={`${meta.icon} ${meta.label}`}
+        subtitle={
+          view === 'erledigt'
+            ? 'Aus Versehen abgehakt? Tippe auf den Haken, dann ist die Pendenz wieder offen.'
+            : undefined
+        }
+      />
       {(view === 'heute' || view === 'alle') && <QuickAdd today={view === 'heute'} />}
       {view === 'alle' && (
         <FilterBar

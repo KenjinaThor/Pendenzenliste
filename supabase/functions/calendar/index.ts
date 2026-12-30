@@ -12,6 +12,13 @@ const supabase = createClient(
   { auth: { persistSession: false } },
 );
 
+/** Bei Teilen einer mehrteiligen Aufgabe («Wäsche waschen: Wäsche aufhängen») nur den Schritt anzeigen. */
+function calendarTitle(t: { title: string; plan_group?: string | null }): string {
+  if (!t.plan_group) return t.title;
+  const i = t.title.indexOf(': ');
+  return i > 0 && i + 2 < t.title.length ? t.title.slice(i + 2) : t.title;
+}
+
 const store: FeedStore = {
   async findToken(tokenHash) {
     const { data, error } = await supabase
@@ -61,7 +68,7 @@ const store: FeedStore = {
       .filter((t) => t.in_calendar !== false)
       .map((t) => ({
         id: t.id,
-        title: t.title,
+        title: calendarTitle(t),
         notes_md: t.notes_md ?? '',
         due_at: t.due_at,
         due_all_day: t.due_all_day,

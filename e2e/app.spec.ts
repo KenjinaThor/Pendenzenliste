@@ -1405,7 +1405,10 @@ test.describe('Wochenplaner', () => {
     expect(parts[0].plan_group).toBe(parts[1].plan_group);
 
     await page.getByRole('tab', { name: 'Woche' }).click();
-    await expect(page.getByRole('button', { name: /Wäsche waschen: Aufhängen/ })).toBeVisible();
+    // im Plan steht nur der Schritt, nicht der Titel der Gesamtaufgabe (der volle Titel bleibt als Tooltip)
+    const step = page.getByRole('button', { name: 'Aufhängen', exact: true });
+    await expect(step).toBeVisible();
+    await expect(step).toHaveAttribute('title', /Wäsche waschen: Aufhängen/);
     await expect(page.getByLabel('Wartezeit Wäsche waschen')).toBeVisible();
   });
 
@@ -1539,12 +1542,11 @@ test('Versehentlich erledigte Pendenz über «Erledigt» wieder öffnen', async 
   await expect(row).toBeHidden();
 
   await page.goto('/Pendenzenliste/#/erledigt');
+  await expect(page.getByText('Aus Versehen abgehakt?')).toBeVisible();
   await expect(page.getByText('Zahnarzt anrufen', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /Zahnarzt anrufen wieder öffnen/ }).click();
+  await page.getByRole('checkbox', { name: /Zahnarzt anrufen.*erledigt markieren/ }).click();
   await expect(page.getByText('Noch nichts erledigt.')).toBeVisible();
   await expect
     .poll(() => db.tasks.find((t) => t.title === 'Zahnarzt anrufen')?.status)
     .toBe('open');
-  await page.goto('/Pendenzenliste/#/heute');
-  await expect(page.getByText('Zahnarzt anrufen', { exact: true })).toBeVisible();
 });

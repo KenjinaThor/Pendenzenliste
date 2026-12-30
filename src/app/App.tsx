@@ -37,9 +37,6 @@ const TemplatesPage = lazy(() =>
 const CalendarPage = lazy(() =>
   import('../features/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })),
 );
-const DonePage = lazy(() =>
-  import('../features/done/DonePage').then((m) => ({ default: m.DonePage })),
-);
 const PlannerPage = lazy(() =>
   import('../features/planner/PlannerPage').then((m) => ({ default: m.PlannerPage })),
 );
@@ -71,7 +68,6 @@ function Authenticated() {
           <Route path="/suche" element={<SearchPage />} />
           <Route path="/daten" element={<DataPage />} />
           <Route path="/vorlagen" element={<TemplatesPage />} />
-          <Route path="/erledigt" element={<DonePage />} />
           <Route path="/papierkorb" element={<TrashPage />} />
           <Route path="/mitteilungen" element={<NotificationsPage />} />
           <Route path="/einladung/:token" element={<AcceptInvitePage />} />

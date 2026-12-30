@@ -4,6 +4,7 @@ import { averageEffort, effortLevel } from '../../lib/effort';
 import { addDays, formatTime, toDateInput } from '../../lib/dates';
 import {
   blocksForDay,
+  calendarTitle,
   dayKeyOf,
   formatMinutes,
   ghostOnDay,
@@ -43,6 +44,47 @@ function clipText(
   ctx.rect(x, y, w, h);
   ctx.clip();
   ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/** Text umbrechen und in der grössten passenden Schrift (5–9 pt) ins Rechteck zeichnen; nichts wird weggelassen, solange es passt. */
+function drawFitted(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  const wrap = (size: number) => {
+    ctx.font = `700 ${size}px ${FONT}`;
+    const lines: string[] = [];
+    let line = '';
+    for (const word of text.split(/\s+/)) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width <= w || !line) line = test;
+      else {
+        lines.push(line);
+        line = word;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+  let size = 9;
+  let lines = wrap(size);
+  while (
+    size > 5 &&
+    (lines.length * size * 1.15 > h || lines.some((l) => ctx.measureText(l).width > w))
+  ) {
+    size -= 0.25;
+    lines = wrap(size);
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * size * 1.15));
   ctx.restore();
 }
 
@@ -183,9 +225,8 @@ export function drawPlan(canvas: HTMLCanvasElement, d: PlanData) {
       ctx.lineWidth = 0.6;
       ctx.strokeRect(bx + 0.5, by, bw - 1, bh);
       ctx.fillStyle = level?.fg ?? '#000';
-      ctx.font = `700 7.5px ${FONT}`;
       const time = formatTime(new Date(b.task.due_at!));
-      clipText(ctx, `${time} ${b.task.title}`, bx + 2, by + 2, bw - 4, bh - 2);
+      drawFitted(ctx, `${time} ${calendarTitle(b.task)}`, bx + 2, by + 1.5, bw - 4, bh - 2);
     }
   });
 

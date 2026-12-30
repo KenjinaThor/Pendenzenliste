@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   atTime,
   blocksForDay,
+  calendarTitle,
+  fitFontPt,
   dayKeyOf,
   formatMinutes,
   ghostOnDay,
@@ -201,5 +203,22 @@ describe('Druck-Kopfzeile', () => {
   });
   it('zeigt bei Jahreswechsel beide Jahre', () => {
     expect(weekHeader(new Date(2026, 11, 28))).toBe('KW 53 · 28. Dezember 2026 bis 3. Januar 2027');
+  });
+});
+
+describe('Anzeige', () => {
+  it('zeigt bei mehrteiligen Aufgaben nur den Schritt', () => {
+    expect(calendarTitle({ title: 'Wäsche waschen: Wäsche aufhängen', plan_group: 'g' })).toBe(
+      'Wäsche aufhängen',
+    );
+    expect(calendarTitle({ title: 'Wäsche waschen', plan_group: 'g' })).toBe('Wäsche waschen');
+    expect(calendarTitle({ title: 'Mail: Antwort', plan_group: null })).toBe('Mail: Antwort');
+  });
+  it('wählt die Schrift so gross wie möglich, aber so klein wie nötig', () => {
+    expect(fitFontPt('Zahnarzt', 100, 40)).toBe(9); // viel Platz
+    const small = fitFontPt('Projektbericht Quartal abschliessen und versenden', 100, 24);
+    expect(small).toBeLessThan(9);
+    expect(small).toBeGreaterThanOrEqual(5);
+    expect(fitFontPt('x'.repeat(400), 60, 10)).toBe(5); // nie unter dem Minimum
   });
 });

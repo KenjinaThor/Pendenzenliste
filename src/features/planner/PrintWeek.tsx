@@ -3,6 +3,8 @@ import { averageEffort, effortLevel } from '../../lib/effort';
 import { addDays, formatTime, toDateInput } from '../../lib/dates';
 import {
   blocksForDay,
+  calendarTitle,
+  fitFontPt,
   dayKeyOf,
   formatMinutes,
   ghostOnDay,
@@ -14,6 +16,9 @@ import {
 } from '../../lib/planner';
 import type { Task } from '../../lib/types';
 
+// ungefähre Grösse der Plan-Fläche beim Drucken (Punkte): Spaltenbreite und Höhe des Stundenrasters
+const COL_PT = ((281 - 11) / 7) * (72 / 25.4);
+const GRID_PT = (194 - 8 - 13 - 7) * (72 / 25.4);
 const SHORT = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
 /**
@@ -128,11 +133,16 @@ export function PrintWeek({
                         height: `${((b.end - b.start) / total) * 100}%`,
                         left: `${(pos.col / pos.cols) * 100}%`,
                         width: `${100 / pos.cols}%`,
+                        fontSize: `${fitFontPt(
+                          `${formatTime(new Date(b.task.due_at!))} ${calendarTitle(b.task)}`,
+                          COL_PT / pos.cols - 5,
+                          ((b.end - b.start) / total) * GRID_PT - 4,
+                        )}pt`,
                         ...(level ? { backgroundColor: level.bg, color: level.fg } : {}),
                         textDecoration: b.task.status === 'done' ? 'line-through' : undefined,
                       }}
                     >
-                      <b>{formatTime(new Date(b.task.due_at!))}</b> {b.task.title}
+                      <b>{formatTime(new Date(b.task.due_at!))}</b> {calendarTitle(b.task)}
                     </div>
                   );
                 })}

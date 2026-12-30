@@ -265,3 +265,46 @@ export function weekHeader(monday: Date): string {
       : `${day(monday)} ${monday.getFullYear()}`;
   return `KW ${week} · ${from} bis ${day(sunday)} ${sunday.getFullYear()}`;
 }
+
+// ---------------------------------------------------------------- Anzeige
+/**
+ * Titel im Kalender: Bei Teilen einer mehrteiligen Aufgabe («Wäsche waschen: Wäsche aufhängen») nur der Schritt,
+ * nicht der Titel der Gesamtaufgabe.
+ */
+export function calendarTitle(t: { title: string; plan_group?: string | null }): string {
+  if (!t.plan_group) return t.title;
+  const i = t.title.indexOf(': ');
+  return i > 0 && i + 2 < t.title.length ? t.title.slice(i + 2) : t.title;
+}
+
+/**
+ * Grösste Schriftgrösse (pt) zwischen min und max, bei der der Text in das Rechteck passt (Schätzung mit
+ * durchschnittlicher Zeichenbreite und Zeilenumbruch). Passt er auch bei min nicht, wird min geliefert.
+ */
+export function fitFontPt(
+  text: string,
+  widthPt: number,
+  heightPt: number,
+  min = 5,
+  max = 9,
+): number {
+  for (let size = max; size > min; size -= 0.25) {
+    const charsPerLine = Math.max(1, Math.floor(widthPt / (size * 0.56)));
+    const words = text.split(/\s+/).filter(Boolean);
+    let lines = 1;
+    let used = 0;
+    for (const w of words) {
+      const len = Math.min(w.length, charsPerLine);
+      const extra = Math.ceil(w.length / charsPerLine) - 1;
+      if (used === 0) used = len;
+      else if (used + 1 + len <= charsPerLine) used += 1 + len;
+      else {
+        lines++;
+        used = len;
+      }
+      lines += extra;
+    }
+    if (lines * size * 1.15 <= heightPt) return size;
+  }
+  return min;
+}

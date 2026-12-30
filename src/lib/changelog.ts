@@ -10,11 +10,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-30-8',
+    title: 'Wochenplan: Schrift im Druck passt sich an, Schritte statt Gesamttitel',
+    items: [
+      'Im Ausdruck und im PDF wird die Schrift pro Termin so gross wie möglich gewählt (5–9 pt) und der Text umgebrochen, damit er lesbar bleibt und vollständig dasteht.',
+      'Bei mehrteiligen Aufgaben zeigt der Plan (Bildschirm, Druck, PDF) und der Kalender-Abo nur noch den Schritt, z. B. «Wäsche aufhängen» statt «Wäsche waschen: Wäsche aufhängen». In den Listen bleibt der volle Titel.',
+    ],
+  },
+  {
     id: '2026-12-30-7',
     title: 'Erledigte Pendenzen wieder öffnen',
     items: [
-      'Neue Seite «Erledigt» (Menü am PC, auf dem Handy unter «Mehr» → «Erledigte Pendenzen»): alle erledigten Pendenzen, die neuesten zuerst.',
-      'Mit «↩️ Wieder öffnen» holst du eine versehentlich abgehakte Pendenz zurück. Das Häkchen in der Liste «Erledigt» einer Liste tut dasselbe.',
+      'Auf der Seite «Erledigt» (am PC im Menü, auf dem Handy neu auch unter «Mehr» → «Erledigte Pendenzen») öffnet ein Tipp auf den Haken eine Pendenz wieder. Ein Hinweis erklärt das jetzt oben auf der Seite.',
     ],
   },
   {

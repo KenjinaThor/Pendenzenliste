@@ -7,6 +7,7 @@ import { averageEffort, effortLevel } from '../../lib/effort';
 import { holidaysFor } from '../../lib/holidays';
 import {
   blocksForDay,
+  calendarTitle,
   dayKeyOf,
   formatMinutes,
   ghostOnDay,
@@ -333,7 +334,7 @@ export function PlannerPage() {
                               width: `calc(${100 / pos.cols}% - 4px)`,
                             }}
                           >
-                            <span className="font-semibold">{b.task.title}</span>
+                            <span className="font-semibold">{calendarTitle(b.task)}</span>
                           </button>
                         );
                       })}
