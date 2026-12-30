@@ -3,6 +3,7 @@ import { useCalendarDefault } from '../settings/useCalendarDefault';
 import { Sheet } from '../../components/Sheet';
 import { useCreateTask } from '../../lib/api';
 import { buildDue } from '../../lib/dates';
+import { extractDocumentText, kindOf } from '../../lib/docText';
 import { findAppointments, type FoundAppointment } from '../../lib/docScan';
 import { recognizeText } from '../../lib/ocr';
 import { ScanAiError, scanWithAi } from '../../lib/scanAi';
@@ -40,11 +41,28 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
     setNotice('');
     setBusy({ text: 'Wird vorbereitet …', fraction: 0 });
     try {
+      const kind = kindOf(file);
+      if (kind === 'unsupported') {
+        setError(
+          'Dieser Dateityp wird nicht unterstützt. Erlaubt sind Fotos, PDF, Word (.docx), Excel (.xlsx) und Textdateien. Ältere Formate (.doc, .xls) bitte als .docx / .xlsx oder PDF speichern.',
+        );
+        return;
+      }
+      // Word, Excel und Text werden im Gerät gelesen; die KI bekommt dann nur den Text
+      let fileText: string | undefined;
+      if (kind === 'word' || kind === 'excel' || kind === 'text') {
+        try {
+          fileText = await extractDocumentText(file);
+        } catch (e) {
+          setError(e instanceof Error ? e.message : 'Die Datei konnte nicht gelesen werden.');
+          return;
+        }
+      }
       let ai: FoundAppointment[] | null = null;
       try {
         if (!wantAi.current) throw new ScanAiError('Ohne KI gewählt', 'declined');
         setBusy({ text: 'KI liest das Dokument …', fraction: 0.5 });
-        ai = await scanWithAi(file, instruction);
+        ai = await scanWithAi(file, instruction, fileText);
       } catch (e) {
         // Ohne KI (nicht eingerichtet, Limit erreicht, offline) liest die Texterkennung im Gerät
         const code = e instanceof ScanAiError ? e.code : 'failed';
@@ -66,6 +84,15 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
         setSource('ai');
         setText('');
         setRows(ai.map((a) => ({ ...a, created: false })));
+      } else if (fileText !== undefined) {
+        setSource('ocr');
+        setText(fileText);
+        setRows(findAppointments(fileText).map((a) => ({ ...a, created: false })));
+      } else if (kind === 'pdf') {
+        setError(
+          'PDF-Dateien kann nur die KI lesen. Wähle «Mit KI lesen» oder mache ein Foto bzw. einen Screenshot der Seite.',
+        );
+        return;
       } else {
         setSource('ocr');
         const result = await recognizeText(file, (status, fraction) =>
@@ -106,15 +133,16 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
       <input
         ref={input}
         type="file"
-        accept="image/*"
-        aria-label="Foto des Dokuments"
+        accept="image/*,application/pdf,.pdf,.docx,.xlsx,.txt,.csv"
+        aria-label="Datei oder Foto des Dokuments"
         className="sr-only"
         onChange={(e) => void onFile(e.target.files?.[0])}
       />
       {text === null && !busy && (
         <div className="flex flex-col gap-3 pb-2">
           <p className="text-sm text-slate-700 dark:text-slate-300">
-            Fotografiere einen Brief oder eine Einladung und wähle, wie er gelesen werden soll:
+            Fotografiere einen Brief oder eine Einladung oder wähle eine Datei (PDF, Word, Excel).
+            Wähle dann, wie sie gelesen werden soll:
           </p>
           <label className="flex flex-col gap-1 text-sm font-medium">
             Anweisung an die KI (optional)
@@ -140,8 +168,8 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
           >
             <span className="block font-semibold">✨ Mit KI lesen (genauer)</span>
             <span className="block text-xs text-indigo-100">
-              Google Gemini, Gratis-Kontingent. Das Foto wird kurz an Google gesendet und nicht
-              gespeichert.
+              Google Gemini, Gratis-Kontingent. Das Foto bzw. der Inhalt der Datei wird kurz an
+              Google gesendet und nicht gespeichert.
             </span>
           </button>
           <button
@@ -154,7 +182,8 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
           >
             <span className="block font-semibold">📱 Nur auf diesem Gerät lesen</span>
             <span className="block text-xs text-slate-600 dark:text-slate-400">
-              Das Foto verlässt dein Gerät nicht. Weniger genau, funktioniert auch offline.
+              Nichts verlässt dein Gerät. Weniger genau, funktioniert auch offline. Geht für Fotos,
+              Word, Excel und Text (PDF nur mit KI).
             </span>
           </button>
         </div>
@@ -256,7 +285,7 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
             }}
             className="h-10 rounded-lg bg-slate-100 font-medium dark:bg-slate-700"
           >
-            Weiteres Foto
+            Weitere Datei
           </button>
         </div>
       )}

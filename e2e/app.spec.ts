@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { strToU8, zipSync } from 'fflate';
 import { mockSupabase } from './mockSupabase';
 
 let db: Awaited<ReturnType<typeof mockSupabase>>;
@@ -1472,4 +1473,59 @@ test('Wochenplaner: eigene Aufgabe direkt im Plan erfassen', async ({ page }) =>
   await expect.poll(() => db.tasks.find((t) => t.title === 'Sport')?.duration_min).toBe(60);
   expect(db.tasks.find((t) => t.title === 'Sport')?.effort).toBe(4);
   await expect(page.getByRole('button', { name: /Sport/ })).toBeVisible();
+});
+
+test.describe('Dokument scannen: Dateien', () => {
+  async function open(page: import('@playwright/test').Page) {
+    await page.getByLabel('Pendenz schnell erfassen').fill('Start');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Start', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Dokument scannen' }).click();
+    return page.getByRole('dialog', { name: 'Dokument scannen' });
+  }
+
+  test('Word-Datei wird im Gerät gelesen (ohne KI)', async ({ page }) => {
+    const dialog = await open(page);
+    const docx = zipSync({
+      'word/document.xml': strToU8(
+        '<w:document><w:body><w:p><w:r><w:t>Elternabend am 12.11.2026 um 19:30 Uhr</w:t></w:r></w:p></w:body></w:document>',
+      ),
+    });
+    const chooser = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: /Nur auf diesem Gerät lesen/ }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: 'einladung.docx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      buffer: Buffer.from(docx),
+    });
+    await expect(dialog.getByLabel('Datum')).toHaveValue('2026-11-12');
+    await expect(dialog.getByLabel('Uhrzeit')).toHaveValue('19:30');
+  });
+
+  test('PDF braucht die KI, alte Formate werden verständlich abgelehnt', async ({ page }) => {
+    const dialog = await open(page);
+    let chooser = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: /Nur auf diesem Gerät lesen/ }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: 'brief.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4'),
+    });
+    await expect(dialog.getByRole('alert')).toContainText('kann nur die KI lesen');
+
+    chooser = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: /Nur auf diesem Gerät lesen/ }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: 'alt.xls',
+      mimeType: 'application/vnd.ms-excel',
+      buffer: Buffer.from('x'),
+    });
+    await expect(dialog.getByRole('alert')).toContainText('.xlsx');
+  });
 });

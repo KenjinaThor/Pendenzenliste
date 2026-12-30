@@ -56,6 +56,40 @@ describe('Anweisung an die KI', () => {
   });
 });
 
+describe('PDF und Text', () => {
+  const answer = (() =>
+    new Response(
+      JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"appointments":[]}' }] } }] }),
+    )) as unknown as typeof fetch;
+  it('nimmt PDF an', async () => {
+    const res = await handleScanRequest(
+      post({ ...img, mime: 'application/pdf' }),
+      cfg({ fetch: answer }),
+    );
+    expect(res.status).toBe(200);
+  });
+  it('nimmt Text aus Word/Excel ohne Bild an und schickt ihn als Text', async () => {
+    let parts: unknown[] = [];
+    const f = (async (_u: string, init: RequestInit) => {
+      parts = JSON.parse(init.body as string).contents[0].parts;
+      return answer('' as never);
+    }) as unknown as typeof fetch;
+    const res = await handleScanRequest(
+      post({ text: 'Elternabend 12.11.2026 19:30', today: '2026-10-23' }),
+      cfg({ fetch: f }),
+    );
+    expect(res.status).toBe(200);
+    expect(JSON.stringify(parts)).toContain('Elternabend 12.11.2026');
+    expect(JSON.stringify(parts)).not.toContain('inline_data');
+  });
+  it('lehnt zu langen Text und andere Dateitypen ab', async () => {
+    expect((await handleScanRequest(post({ text: 'x'.repeat(60_001) }), cfg())).status).toBe(413);
+    expect(
+      (await handleScanRequest(post({ ...img, mime: 'application/msword' }), cfg())).status,
+    ).toBe(400);
+  });
+});
+
 describe('handleScanRequest', () => {
   it('verlangt ein gültiges Login', async () => {
     expect((await handleScanRequest(post(img, null), cfg())).status).toBe(401);

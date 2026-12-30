@@ -10,6 +10,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-30-3',
+    title: 'Dokument scannen: PDF, Word und Excel',
+    items: [
+      'Neben Fotos kannst du jetzt auch Dateien wählen: PDF, Word (.docx), Excel (.xlsx) und Textdateien (.txt, .csv).',
+      'Word, Excel und Text werden direkt auf dem Gerät gelesen, die KI ist optional. PDF-Dateien (bis 4,5 MB) liest nur die KI.',
+      'Ältere Formate (.doc, .xls) bitte als .docx / .xlsx oder PDF speichern.',
+    ],
+  },
+  {
     id: '2026-12-30-2',
     title: 'Dokument scannen: Anweisung an die KI',
     items: [
