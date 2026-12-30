@@ -1529,3 +1529,22 @@ test.describe('Dokument scannen: Dateien', () => {
     await expect(dialog.getByRole('alert')).toContainText('.xlsx');
   });
 });
+
+test('Versehentlich erledigte Pendenz über «Erledigt» wieder öffnen', async ({ page }) => {
+  await page.getByLabel('Pendenz schnell erfassen').fill('Zahnarzt anrufen heute');
+  await page.keyboard.press('Enter');
+  const row = page.getByText('Zahnarzt anrufen', { exact: true });
+  await expect(row).toBeVisible();
+  await page.getByRole('checkbox', { name: /Zahnarzt anrufen.*erledigt markieren/ }).click();
+  await expect(row).toBeHidden();
+
+  await page.goto('/Pendenzenliste/#/erledigt');
+  await expect(page.getByText('Zahnarzt anrufen', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Zahnarzt anrufen wieder öffnen/ }).click();
+  await expect(page.getByText('Noch nichts erledigt.')).toBeVisible();
+  await expect
+    .poll(() => db.tasks.find((t) => t.title === 'Zahnarzt anrufen')?.status)
+    .toBe('open');
+  await page.goto('/Pendenzenliste/#/heute');
+  await expect(page.getByText('Zahnarzt anrufen', { exact: true })).toBeVisible();
+});

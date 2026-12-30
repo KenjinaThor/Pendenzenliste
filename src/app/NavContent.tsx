@@ -101,6 +101,9 @@ export function NavContent() {
         <NavLink to="/daten" className={link}>
           <span aria-hidden>📦</span> Import &amp; Export
         </NavLink>
+        <NavLink to="/erledigt" className={link}>
+          <span aria-hidden>✅</span> Erledigt
+        </NavLink>
         <NavLink to="/papierkorb" className={link}>
           <span aria-hidden>🗑️</span> Papierkorb
         </NavLink>

@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-30-7',
+    title: 'Erledigte Pendenzen wieder öffnen',
+    items: [
+      'Neue Seite «Erledigt» (Menü am PC, auf dem Handy unter «Mehr» → «Erledigte Pendenzen»): alle erledigten Pendenzen, die neuesten zuerst.',
+      'Mit «↩️ Wieder öffnen» holst du eine versehentlich abgehakte Pendenz zurück. Das Häkchen in der Liste «Erledigt» einer Liste tut dasselbe.',
+    ],
+  },
+  {
     id: '2026-12-30-6',
     title: 'Wochenplan drucken auch auf iPhone/iPad',
     items: [
