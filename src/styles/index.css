@@ -121,7 +121,7 @@ body {
     min-height: 0;
     display: grid;
     grid-template-columns: 11mm repeat(7, 1fr);
-    grid-template-rows: 9mm 1fr;
+    grid-template-rows: 13mm 1fr;
     border: 0.3mm solid #444;
   }
   .print-dayhead {
@@ -156,7 +156,10 @@ body {
     position: absolute;
     left: 0;
     right: 0;
-    border-top: 0.15mm solid #bbb;
+    border-top: 0.2mm solid #999;
+  }
+  .print-line.half {
+    border-top: 0.1mm solid #ddd;
   }
   .print-off {
     position: absolute;

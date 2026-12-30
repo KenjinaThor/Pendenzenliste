@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-30-5',
+    title: 'Wochenplan: Produktivzeit im Druck, Halbstunden-Linien',
+    items: [
+      'Im Ausdruck steht über jedem Tag die eingestellte Produktivzeit, z. B. «Produktiv 09:00–21:00».',
+      'Zwischen den vollen Stunden ist jetzt eine feine Linie für die halbe Stunde, die vollen Stunden haben eine kräftigere Linie. Das gilt auch in der Ansicht am Bildschirm.',
+    ],
+  },
+  {
     id: '2026-12-30-4',
     title: 'Wochenplan drucken',
     items: [

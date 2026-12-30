@@ -65,6 +65,11 @@ export function PrintWeek({
                   {holidays.get(key) ?? (minutes > 0 ? formatMinutes(minutes) : '')}
                   {avg && !holidays.get(key) ? ` · Belastung ${avg.value}` : ''}
                 </span>
+                <span>
+                  {hours[dayKeyOf(d)]
+                    ? `Produktiv ${hours[dayKeyOf(d)]!.from}–${hours[dayKeyOf(d)]!.to}`
+                    : ''}
+                </span>
               </div>
             );
           })}
@@ -92,6 +97,9 @@ export function PrintWeek({
                 )}
                 {rows.map((h) => (
                   <i key={h} className="print-line" style={{ top: pct(h * 60) }} />
+                ))}
+                {rows.map((h) => (
+                  <i key={`h${h}`} className="print-line half" style={{ top: pct(h * 60 + 30) }} />
                 ))}
                 {ghosts.map((g) => {
                   const part = ghostOnDay(g, d);
@@ -134,7 +142,8 @@ export function PrintWeek({
         </div>
         <p className="print-foot">
           Belastung: 1 grün (sehr leicht) · 2 gelb · 3 orange · 4 rot · 5 tiefviolett (extrem) ·
-          schraffiert = Wartezeit · grau = ausserhalb der Produktivzeit · gedruckt am{' '}
+          schraffiert = Wartezeit · grau = ausserhalb der Produktivzeit (siehe «Produktiv» im
+          Tageskopf) · feine Linie = halbe Stunde · gedruckt am{' '}
           {addDays(new Date(), 0).toLocaleDateString('de-CH')}
         </p>
       </div>

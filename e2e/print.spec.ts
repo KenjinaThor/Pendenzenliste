@@ -38,6 +38,7 @@ test('Wochenplan drucken: Kopfzeile mit KW, Montag bis Sonntag; A4 hochkant, ein
     updated_at: due,
     subtasks: [],
   });
+  db.profile.work_hours = { mo: { from: '09:00', to: '21:00' } };
   db.tasks.push(
     row('p1', 'Zahnarzt', at(9, 0), 60, 2),
     row('p2', 'Projekt abschliessen', at(10, 0, 2), 180, 5),
@@ -52,6 +53,8 @@ test('Wochenplan drucken: Kopfzeile mit KW, Montag bis Sonntag; A4 hochkant, ein
   await expect(title).toBeVisible();
   await expect(title).toHaveText(/^KW \d+ · \d+\. \w+( \d{4})? bis \d+\. \w+ \d{4}$/);
   await expect(page.locator('.print-block')).toHaveCount(3);
+  await expect(page.locator('.print-line.half').first()).toBeAttached();
+  await expect(page.locator('.print-dayhead').first()).toContainText('Produktiv 09:00–21:00');
   await expect(page.getByRole('heading', { name: /Wochenplaner/ })).toBeHidden();
 
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });

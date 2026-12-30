@@ -257,6 +257,14 @@ export function PlannerPage() {
                           style={{ top: (h - range.from) * HOUR_PX }}
                         />
                       ))}
+                      {gridHours.map((h) => (
+                        <div
+                          key={`h${h}`}
+                          aria-hidden
+                          className="absolute inset-x-0 border-t border-slate-100 dark:border-slate-800"
+                          style={{ top: (h - range.from) * HOUR_PX + HOUR_PX / 2 }}
+                        />
+                      ))}
                       {ghosts.map((g) => {
                         const part = ghostOnDay(g, d);
                         return part ? (
