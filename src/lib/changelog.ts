@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-30-6',
+    title: 'Wochenplan drucken auch auf iPhone/iPad',
+    items: [
+      'In der App auf dem Home-Bildschirm tat «Drucken» nichts. Jetzt öffnet sich dort das Teilen-Menü mit dem Wochenplan als PDF: «Drucken» antippen, fertig.',
+      'Neuer Knopf «📄 PDF» im Wochenplaner: erstellt den Plan als PDF (A4 hochkant, Plan quer) zum Teilen, Speichern oder Drucken.',
+    ],
+  },
+  {
     id: '2026-12-30-5',
     title: 'Wochenplan: Produktivzeit im Druck, Halbstunden-Linien',
     items: [

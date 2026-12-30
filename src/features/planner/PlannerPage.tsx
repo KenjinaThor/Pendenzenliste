@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import { useEditor } from '../tasks/EditorContext';
 import { PlanDialog } from './PlanDialog';
+import { isStandaloneApp, sharePlanPdf } from './planFile';
 import { PrintWeek } from './PrintWeek';
 import { StandardTasks } from './StandardTasks';
 import { useWorkHours } from './useWorkHours';
@@ -67,6 +68,16 @@ export function PlannerPage() {
   const range = visibleHours(days, tasks, hours);
   const gridHours = Array.from({ length: range.to - range.from }, (_, i) => range.from + i);
   const height = gridHours.length * HOUR_PX;
+
+  const [pdfError, setPdfError] = useState('');
+  async function sharePdf() {
+    setPdfError('');
+    try {
+      await sharePlanPdf({ days, tasks, ghosts, hours, range, holidays });
+    } catch (e) {
+      setPdfError(e instanceof Error ? e.message : 'Das PDF konnte nicht erstellt werden.');
+    }
+  }
 
   const step = (n: number) => setAnchor((a) => weekStart(addDays(a, n * 7)));
 
@@ -144,18 +155,36 @@ export function PlannerPage() {
                 Heute
               </button>
             </div>
-            <button
-              onClick={() => window.print()}
-              className="h-10 rounded-xl bg-slate-100 px-3 text-sm font-medium dark:bg-slate-700"
-            >
-              🖨️ Drucken
-            </button>
+            <div className="flex gap-1">
+              <button
+                onClick={() => {
+                  // In der App auf dem Home-Bildschirm (iPhone/iPad) geht window.print() nicht: dann als PDF teilen
+                  if (isStandaloneApp()) void sharePdf();
+                  else window.print();
+                }}
+                className="h-10 rounded-xl bg-slate-100 px-3 text-sm font-medium dark:bg-slate-700"
+              >
+                🖨️ Drucken
+              </button>
+              <button
+                onClick={() => void sharePdf()}
+                aria-label="Wochenplan als PDF teilen oder speichern"
+                className="h-10 rounded-xl bg-slate-100 px-3 text-sm font-medium dark:bg-slate-700"
+              >
+                📄 PDF
+              </button>
+            </div>
             <p className="text-sm font-semibold" aria-live="polite">
               KW {week}/{year} · {dm(days[0])}–{dm(days[6])}
               {days[6].getFullYear()}
             </p>
           </div>
 
+          {pdfError && (
+            <p role="alert" className="mb-2 rounded-lg bg-red-100 p-3 text-sm text-red-800">
+              {pdfError}
+            </p>
+          )}
           <div className="overflow-x-auto rounded-2xl bg-white shadow-sm dark:bg-slate-800">
             <div className="min-w-[720px]">
               <div className="grid grid-cols-[3rem_repeat(7,1fr)] border-b border-slate-200 dark:border-slate-700">
@@ -317,10 +346,11 @@ export function PlannerPage() {
           <p className="mt-2 px-1 text-xs text-slate-600 dark:text-slate-400">
             Tippe auf eine freie Stelle, um dort etwas einzuplanen. «Drucken» druckt die Woche auf
             A4 hochkant (der Plan steht dabei quer auf dem Blatt; im Druckdialog
-            «Hintergrundgrafiken» einschalten, damit die Farben erscheinen). Abgedunkelt ist Zeit
-            ausserhalb deiner Produktivzeit. Pendenzen ohne Dauer zählen 30 Minuten. Die Farbe zeigt
-            die Belastung von grün (sehr leicht) bis tiefviolett (extrem), der Punkt über dem Tag
-            die durchschnittliche Belastung.
+            «Hintergrundgrafiken» einschalten, damit die Farben erscheinen). In der App auf dem
+            Home-Bildschirm öffnet «Drucken» das Teilen-Menü, dort «Drucken» wählen; «📄 PDF» tut
+            dasselbe immer. Abgedunkelt ist Zeit ausserhalb deiner Produktivzeit. Pendenzen ohne
+            Dauer zählen 30 Minuten. Die Farbe zeigt die Belastung von grün (sehr leicht) bis
+            tiefviolett (extrem), der Punkt über dem Tag die durchschnittliche Belastung.
           </p>
         </div>
       )}

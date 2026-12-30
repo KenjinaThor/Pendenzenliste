@@ -65,4 +65,12 @@ test('Wochenplan drucken: Kopfzeile mit KW, Montag bis Sonntag; A4 hochkant, ein
   expect(Number(box[2])).toBeCloseTo(842, 0);
   await page.screenshot({ path: 'test-results/print-preview.png' });
   writeFileSync('test-results/wochenplan.pdf', pdf);
+
+  // PDF-Weg (für die App auf dem Home-Bildschirm, wo window.print() nichts tut)
+  await page.emulateMedia({ media: 'screen' });
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Wochenplan als PDF/ }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^Wochenplan-KW\d+-\d{4}\.pdf$/);
+  await file.saveAs('test-results/wochenplan-app.pdf');
 });
