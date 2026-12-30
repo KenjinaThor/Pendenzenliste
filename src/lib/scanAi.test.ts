@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { handleScanRequest, type ScanConfig } from '../../supabase/functions/_shared/scan.ts';
+import {
+  buildPrompt,
+  handleScanRequest,
+  type ScanConfig,
+} from '../../supabase/functions/_shared/scan.ts';
 
 const post = (body: unknown, jwt: string | null = 'jwt') =>
   new Request('https://x/functions/v1/scan-document', {
@@ -24,6 +28,33 @@ const cfg = (over: Partial<ScanConfig> = {}): ScanConfig => ({
   ...over,
 });
 const img = { image: 'AAAA', mime: 'image/jpeg', today: '2026-10-23' };
+
+describe('Anweisung an die KI', () => {
+  it('kommt als eigener, gekennzeichneter Teil in die Anfrage', async () => {
+    let sent = '';
+    const f = (async (_u: string, init: RequestInit) => {
+      sent = JSON.parse(init.body as string).contents[0].parts[0].text;
+      return new Response(
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"appointments":[]}' }] } }] }),
+      );
+    }) as unknown as typeof fetch;
+    const res = await handleScanRequest(
+      post({ ...img, instruction: ' Nur Termine im März «übernehmen» ' }),
+      cfg({ fetch: f }),
+    );
+    expect(res.status).toBe(200);
+    expect(sent).toContain('Zusätzliche Anweisung');
+    expect(sent).toContain('Nur Termine im März');
+    expect(sent).not.toContain('«übernehmen»');
+  });
+  it('ohne Anweisung bleibt der Auftrag unverändert, lange Texte werden gekürzt', () => {
+    expect(buildPrompt('2026-10-23', 'Europe/Zurich')).not.toContain('Zusätzliche Anweisung');
+    expect(buildPrompt('2026-10-23', 'Europe/Zurich', '   ')).not.toContain('Zusätzliche');
+    expect(buildPrompt('2026-10-23', 'Europe/Zurich', 'x'.repeat(900))).not.toContain(
+      'x'.repeat(501),
+    );
+  });
+});
 
 describe('handleScanRequest', () => {
   it('verlangt ein gültiges Login', async () => {

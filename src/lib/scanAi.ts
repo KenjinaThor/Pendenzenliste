@@ -13,7 +13,7 @@ export class ScanAiError extends Error {
   }
 }
 
-export async function scanWithAi(file: File): Promise<FoundAppointment[]> {
+export async function scanWithAi(file: File, instruction = ''): Promise<FoundAppointment[]> {
   if (!navigator.onLine) throw new ScanAiError('Keine Internetverbindung', 'offline');
   const image = await toJpegBase64(file);
   const { data, error } = await supabase.functions.invoke<{
@@ -24,6 +24,7 @@ export async function scanWithAi(file: File): Promise<FoundAppointment[]> {
       mime: 'image/jpeg',
       today: toDateInput(new Date()),
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ...(instruction.trim() ? { instruction: instruction.trim().slice(0, 500) } : {}),
     },
   });
   if (error) {

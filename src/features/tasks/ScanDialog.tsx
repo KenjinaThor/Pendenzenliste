@@ -32,6 +32,7 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
   const [rows, setRows] = useState<Row[]>([]);
   const [source, setSource] = useState<'ai' | 'ocr'>('ai');
   const [notice, setNotice] = useState('');
+  const [instruction, setInstruction] = useState('');
 
   async function onFile(file: File | undefined) {
     if (!file) return;
@@ -43,7 +44,7 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
       try {
         if (!wantAi.current) throw new ScanAiError('Ohne KI gewählt', 'declined');
         setBusy({ text: 'KI liest das Dokument …', fraction: 0.5 });
-        ai = await scanWithAi(file);
+        ai = await scanWithAi(file, instruction);
       } catch (e) {
         // Ohne KI (nicht eingerichtet, Limit erreicht, offline) liest die Texterkennung im Gerät
         const code = e instanceof ScanAiError ? e.code : 'failed';
@@ -115,6 +116,20 @@ export function ScanDialog({ listId, onClose }: { listId: string; onClose: () =>
           <p className="text-sm text-slate-700 dark:text-slate-300">
             Fotografiere einen Brief oder eine Einladung und wähle, wie er gelesen werden soll:
           </p>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Anweisung an die KI (optional)
+            <textarea
+              rows={2}
+              maxLength={500}
+              value={instruction}
+              onChange={(e) => setInstruction(e.target.value)}
+              placeholder="z. B. Nur die Termine im März übernehmen, Fristen ignorieren"
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900"
+            />
+            <span className="text-xs font-normal text-slate-600 dark:text-slate-400">
+              Gilt nur beim Lesen mit KI. Die Texterkennung auf dem Gerät ignoriert sie.
+            </span>
+          </label>
           <button
             type="button"
             onClick={() => {

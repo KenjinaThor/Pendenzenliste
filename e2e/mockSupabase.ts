@@ -21,6 +21,8 @@ export async function mockSupabase(page: Page) {
     rpcCalls: { name: string; args: unknown }[];
     /** Antwort der Funktion «scan-document»; undefined = KI nicht eingerichtet (503) */
     scanAi?: { appointments: { title: string; date: string; time: string | null; note: string }[] };
+    /** zuletzt an «scan-document» gesendete Daten */
+    scanBody?: Record<string, unknown>;
     /** true = alle Anfragen schlagen fehl (Verbindung getrennt) */
     offline: boolean;
     /** true = Datenbank-Funktion update_task_fields fehlt (Migration nicht ausgeführt) */
@@ -111,6 +113,7 @@ export async function mockSupabase(page: Page) {
     const now = new Date().toISOString();
 
     if (url.pathname.endsWith('/functions/v1/scan-document')) {
+      db.scanBody = JSON.parse(req.postData() ?? '{}');
       return db.scanAi
         ? json(route, db.scanAi)
         : route.fulfill({

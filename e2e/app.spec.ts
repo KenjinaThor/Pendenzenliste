@@ -1163,6 +1163,9 @@ test('Dokument scannen: KI-Ergebnis wird angezeigt und angelegt', async ({ page 
   await expect(page.getByText('Start', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Dokument scannen' }).click();
   const dialog = page.getByRole('dialog', { name: 'Dokument scannen' });
+  await dialog
+    .getByLabel('Anweisung an die KI (optional)')
+    .fill('Nur Termine im November übernehmen');
   const chooser = page.waitForEvent('filechooser');
   await dialog.getByRole('button', { name: /Mit KI lesen/ }).click();
   await (await chooser).setFiles('e2e/fixtures/brief.png');
@@ -1172,6 +1175,7 @@ test('Dokument scannen: KI-Ergebnis wird angezeigt und angelegt', async ({ page 
   await expect(dialog.getByLabel('Uhrzeit')).toHaveValue('09:30');
   await dialog.getByRole('button', { name: 'Anlegen' }).click();
   await expect(dialog.getByText('✓ Angelegt')).toBeVisible();
+  expect(db.scanBody?.instruction).toBe('Nur Termine im November übernehmen');
 });
 
 test('Update-Info erscheint einmal nach einem Update', async ({ page }) => {

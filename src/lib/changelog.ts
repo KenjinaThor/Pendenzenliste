@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-30-2',
+    title: 'Dokument scannen: Anweisung an die KI',
+    items: [
+      'Beim Scannen mit KI kannst du jetzt zusätzlich einen Befehl eintippen, z. B. «Nur die Termine im März übernehmen» oder «Fristen ignorieren».',
+      'Das Feld ist optional und gilt nur für «Mit KI lesen».',
+    ],
+  },
+  {
     id: '2026-12-30',
     title: 'Wochenplaner: eigene Aufgaben, Produktivzeit',
     items: [
