@@ -10,6 +10,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-30-4',
+    title: 'Wochenplan drucken',
+    items: [
+      'Im Wochenplaner gibt es den Knopf «🖨️ Drucken». Das Blatt wird hochkant (A4) bedruckt, der Plan steht aber quer darauf – du musst nur das Papier drehen.',
+      'Kopfzeile mit Kalenderwoche und Datum von Montag bis Sonntag, z. B. «KW 50 · 7. Dezember bis 13. Dezember 2026».',
+      'Gedruckt werden Termine mit Belastungsfarben, Wartezeiten (schraffiert), Feiertage und die Produktivzeit (ausserhalb grau). Im Druckdialog «Hintergrundgrafiken» einschalten, damit die Farben erscheinen.',
+    ],
+  },
+  {
     id: '2026-12-30-3',
     title: 'Dokument scannen: PDF, Word und Excel',
     items: [

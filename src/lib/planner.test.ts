@@ -14,6 +14,7 @@ import {
   timeToMin,
   visibleHours,
   waitGhosts,
+  weekHeader,
   workMinutes,
 } from './planner';
 import type { Task } from './types';
@@ -190,5 +191,15 @@ describe('Raster', () => {
       from: 5,
       to: 20,
     });
+  });
+});
+
+describe('Druck-Kopfzeile', () => {
+  it('nennt KW sowie Montag und Sonntag', () => {
+    expect(weekHeader(new Date(2026, 11, 7))).toBe('KW 50 · 7. Dezember bis 13. Dezember 2026');
+    expect(weekHeader(new Date(2025, 11, 1))).toBe('KW 49 · 1. Dezember bis 7. Dezember 2025');
+  });
+  it('zeigt bei Jahreswechsel beide Jahre', () => {
+    expect(weekHeader(new Date(2026, 11, 28))).toBe('KW 53 · 28. Dezember 2026 bis 3. Januar 2027');
   });
 });

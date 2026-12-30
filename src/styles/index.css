@@ -61,3 +61,132 @@ body {
     display: none;
   }
 }
+
+/* Wochenplan drucken: A4 hochkant bedrucken, Plan aber quer darstellen (um 90° gedreht) */
+.print-root {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  body > *:not(.print-root) {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .print-root {
+    display: block;
+    position: relative;
+    width: 194mm;
+    height: 281mm;
+    overflow: hidden; /* das Layout-Rechteck des gedrehten Plans darf die Seite nicht verbreitern (sonst verkleinert der Browser) */
+    color: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* bedruckbare Fläche hochkant: 194 × 281 mm; der Plan ist 281 × 194 mm und liegt gedreht darauf */
+  .print-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 281mm;
+    height: 194mm;
+    transform-origin: top left;
+    transform: translateX(194mm) rotate(90deg);
+    display: flex;
+    flex-direction: column;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      Helvetica,
+      Arial,
+      sans-serif;
+    break-inside: avoid;
+  }
+  .print-title {
+    margin: 0 0 3mm;
+    font-size: 15pt;
+    font-weight: 700;
+  }
+  .print-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 11mm repeat(7, 1fr);
+    grid-template-rows: 9mm 1fr;
+    border: 0.3mm solid #444;
+  }
+  .print-dayhead {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 1mm;
+    font-size: 7.5pt;
+    line-height: 1.15;
+    border-left: 0.2mm solid #888;
+    border-bottom: 0.3mm solid #444;
+    overflow: hidden;
+  }
+  .print-dayhead span {
+    font-size: 6.5pt;
+    color: #333;
+  }
+  .print-hours {
+    position: relative;
+  }
+  .print-hours span {
+    position: absolute;
+    right: 1mm;
+    transform: translateY(-50%);
+    font-size: 6.5pt;
+  }
+  .print-day {
+    position: relative;
+    border-left: 0.2mm solid #888;
+  }
+  .print-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 0.15mm solid #bbb;
+  }
+  .print-off {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: #e5e7eb;
+  }
+  .print-wait {
+    position: absolute;
+    left: 1mm;
+    right: 1mm;
+    border: 0.25mm dashed #4338ca;
+    background: repeating-linear-gradient(45deg, #eef2ff, #eef2ff 1mm, #c7d2fe 1mm, #c7d2fe 1.4mm);
+    font-size: 6pt;
+    overflow: hidden;
+  }
+  .print-block {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 0.4mm 0.8mm;
+    border: 0.25mm solid #222;
+    border-radius: 0.8mm;
+    background: #e0e7ff;
+    font-size: 6.5pt;
+    line-height: 1.1;
+    overflow: hidden;
+  }
+  .print-foot {
+    margin: 2mm 0 0;
+    font-size: 6.5pt;
+    color: #333;
+  }
+}

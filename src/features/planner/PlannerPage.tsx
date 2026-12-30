@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import { useEditor } from '../tasks/EditorContext';
 import { PlanDialog } from './PlanDialog';
+import { PrintWeek } from './PrintWeek';
 import { StandardTasks } from './StandardTasks';
 import { useWorkHours } from './useWorkHours';
 import { WorkHoursEditor } from './WorkHoursEditor';
@@ -143,6 +144,12 @@ export function PlannerPage() {
                 Heute
               </button>
             </div>
+            <button
+              onClick={() => window.print()}
+              className="h-10 rounded-xl bg-slate-100 px-3 text-sm font-medium dark:bg-slate-700"
+            >
+              🖨️ Drucken
+            </button>
             <p className="text-sm font-semibold" aria-live="polite">
               KW {week}/{year} · {dm(days[0])}–{dm(days[6])}
               {days[6].getFullYear()}
@@ -300,14 +307,26 @@ export function PlannerPage() {
             </div>
           </div>
           <p className="mt-2 px-1 text-xs text-slate-600 dark:text-slate-400">
-            Tippe auf eine freie Stelle, um dort etwas einzuplanen. Abgedunkelt ist Zeit ausserhalb
-            deiner Produktivzeit. Pendenzen ohne Dauer zählen 30 Minuten. Die Farbe zeigt die
-            Belastung von grün (sehr leicht) bis tiefviolett (extrem), der Punkt über dem Tag die
-            durchschnittliche Belastung.
+            Tippe auf eine freie Stelle, um dort etwas einzuplanen. «Drucken» druckt die Woche auf
+            A4 hochkant (der Plan steht dabei quer auf dem Blatt; im Druckdialog
+            «Hintergrundgrafiken» einschalten, damit die Farben erscheinen). Abgedunkelt ist Zeit
+            ausserhalb deiner Produktivzeit. Pendenzen ohne Dauer zählen 30 Minuten. Die Farbe zeigt
+            die Belastung von grün (sehr leicht) bis tiefviolett (extrem), der Punkt über dem Tag
+            die durchschnittliche Belastung.
           </p>
         </div>
       )}
 
+      {tab === 'woche' && (
+        <PrintWeek
+          days={days}
+          tasks={tasks}
+          ghosts={ghosts}
+          hours={hours}
+          range={range}
+          holidays={holidays}
+        />
+      )}
       {dialog && (
         <PlanDialog
           day={dialog.day}

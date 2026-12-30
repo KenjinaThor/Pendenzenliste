@@ -237,3 +237,31 @@ export function visibleHours(
   }
   return { from: Math.floor(from / 60), to: Math.min(24, Math.ceil(to / 60)) };
 }
+
+// ---------------------------------------------------------------- Druck
+export const MONTH_NAMES = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember',
+];
+
+/** Kopfzeile fürs Drucken: «KW 49 · 1. Dezember bis 7. Dezember 2026» (Montag bis Sonntag) */
+export function weekHeader(monday: Date): string {
+  const sunday = addDays(monday, 6);
+  const { week } = isoWeek(monday);
+  const day = (d: Date) => `${d.getDate()}. ${MONTH_NAMES[d.getMonth()]}`;
+  const from =
+    monday.getFullYear() === sunday.getFullYear()
+      ? day(monday)
+      : `${day(monday)} ${monday.getFullYear()}`;
+  return `KW ${week} · ${from} bis ${day(sunday)} ${sunday.getFullYear()}`;
+}
