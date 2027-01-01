@@ -1,18 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
-
-// Tabelle → betroffene Abfragen (Teil-Schlüssel genügen, React Query invalidiert alle passenden)
-const TABLES: Record<string, string[][]> = {
-  tasks: [['tasks'], ['trash'], ['activity']],
-  subtasks: [['tasks']],
-  lists: [['lists']],
-  list_members: [['members'], ['lists'], ['tasks']],
-  list_invites: [['invites']],
-  comments: [['comments'], ['activity']],
-  activity_log: [['activity']],
-  notifications: [['notifications']],
-};
+import { TABLES } from './realtimeTables';
 
 /** Hält die Anzeige live aktuell: Änderungen anderer Geräte/Personen laden die betroffenen Daten neu. */
 export function useRealtimeSync() {

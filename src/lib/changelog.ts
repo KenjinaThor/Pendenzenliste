@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2027-01-01',
+    title: 'Standardaufgaben auf allen Geräten aktuell',
+    items: [
+      'Standardaufgaben (Vorlagen), gespeicherte Filter und deine Einstellungen (z. B. Produktivzeit, Standardliste) erscheinen jetzt auf deinen anderen Geräten sofort, ohne dass du die App neu öffnen musst.',
+      'Einmalig nötig: die neue Datei im Ordner supabase/migrations in Supabase ausführen (siehe Anleitung im Chat).',
+    ],
+  },
+  {
     id: '2026-12-30-8',
     title: 'Wochenplan: Schrift im Druck passt sich an, Schritte statt Gesamttitel',
     items: [
