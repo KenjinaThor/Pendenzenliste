@@ -1550,3 +1550,36 @@ test('Versehentlich erledigte Pendenz über «Erledigt» wieder öffnen', async 
     .poll(() => db.tasks.find((t) => t.title === 'Zahnarzt anrufen')?.status)
     .toBe('open');
 });
+
+test('Gemeinsame Vorlage mit der Partnerin: teilen, Partnerin sieht sie, Viewer darf nicht ändern', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect(page.getByRole('link', { name: /Persönlich/ })).toBeVisible();
+  // ohne geteilte Liste gibt es keine Auswahl
+  await page.goto('/Pendenzenliste/#/vorlagen');
+  await page.getByRole('button', { name: '＋ Neu' }).click();
+  await expect(page.getByLabel('Vorlage teilen mit')).toBeHidden();
+  await page.getByRole('button', { name: 'Schliessen' }).click();
+
+  db.extraMembers.push(ben);
+  await page.reload();
+  await page.getByRole('button', { name: '＋ Neu' }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByLabel('Name der Vorlage').fill('Wäsche waschen');
+  await dlg.getByLabel('Vorlage teilen mit').selectOption(db.lists[0].id as string);
+  await dlg.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(dlg).toBeHidden();
+  const listId = db.lists[0].id as string;
+  await expect
+    .poll(() => db.templates.find((t) => t.name === 'Wäsche waschen')?.list_id)
+    .toBe(listId);
+  await expect(page.getByText('👥 geteilt in «Persönlich»')).toBeVisible();
+
+  // Rolle «Betrachter»: sehen ja, ändern nein
+  db.myRole = 'viewer';
+  await page.reload();
+  await expect(page.getByText('👥 geteilt in «Persönlich»')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Bearbeiten' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Vorlage Wäsche waschen löschen' })).toBeHidden();
+});

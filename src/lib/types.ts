@@ -190,6 +190,8 @@ export interface Template {
   id: string;
   name: string;
   payload: TemplatePayload;
+  /** gemeinsame Vorlage: Liste, deren Mitglieder sie sehen (fehlt/null = privat) */
+  list_id?: string | null;
 }
 
 export interface Attachment {

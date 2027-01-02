@@ -3,11 +3,13 @@ import { useDeleteTemplate, useTemplates } from '../../lib/api';
 import { formatMinutes, planOf, waitMinutes, workMinutes } from '../../lib/planner';
 import type { Template } from '../../lib/types';
 import { TemplateEditor } from '../templates/TemplatesPage';
+import { useTemplateAccess } from '../templates/useTemplateAccess';
 
 /** Verwaltung der Standardaufgaben (Vorlagen mit Schritten) für den Wochenplaner. */
 export function StandardTasks({ onPlan }: { onPlan: (templateId: string) => void }) {
   const { data = [], isPending } = useTemplates();
   const del = useDeleteTemplate();
+  const access = useTemplateAccess();
   const [editing, setEditing] = useState<Template | 'new' | null>(null);
   const standards = data;
 
@@ -38,6 +40,11 @@ export function StandardTasks({ onPlan }: { onPlan: (templateId: string) => void
             return (
               <li key={t.id} className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-800">
                 <p className="font-medium">{t.name}</p>
+                {access.sharedLabel(t) && (
+                  <p className="text-xs text-indigo-700 dark:text-indigo-300">
+                    {access.sharedLabel(t)}
+                  </p>
+                )}
                 <p className="text-sm text-slate-600 dark:text-slate-400">
                   Aufwand {formatMinutes(workMinutes(p.steps))}
                   {waitMinutes(p.steps) > 0 &&
@@ -51,21 +58,25 @@ export function StandardTasks({ onPlan }: { onPlan: (templateId: string) => void
                   >
                     Einplanen
                   </button>
-                  <button
-                    onClick={() => setEditing(t)}
-                    className="h-10 rounded-xl bg-slate-100 px-4 text-sm font-medium dark:bg-slate-700"
-                  >
-                    Bearbeiten
-                  </button>
-                  <button
-                    onClick={() =>
-                      window.confirm(`Vorlage «${t.name}» löschen?`) && del.mutate(t.id)
-                    }
-                    aria-label={`Vorlage ${t.name} löschen`}
-                    className="h-10 rounded-xl px-3 text-sm font-medium text-red-700 dark:text-red-300"
-                  >
-                    Löschen
-                  </button>
+                  {access.canEdit(t) && (
+                    <>
+                      <button
+                        onClick={() => setEditing(t)}
+                        className="h-10 rounded-xl bg-slate-100 px-4 text-sm font-medium dark:bg-slate-700"
+                      >
+                        Bearbeiten
+                      </button>
+                      <button
+                        onClick={() =>
+                          window.confirm(`Vorlage «${t.name}» löschen?`) && del.mutate(t.id)
+                        }
+                        aria-label={`Vorlage ${t.name} löschen`}
+                        className="h-10 rounded-xl px-3 text-sm font-medium text-red-700 dark:text-red-300"
+                      >
+                        Löschen
+                      </button>
+                    </>
+                  )}
                 </div>
               </li>
             );

@@ -10,6 +10,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2027-01-02',
+    title: 'Gemeinsame Vorlagen',
+    items: [
+      'Vorlagen und Standardaufgaben kannst du jetzt mit deiner Partnerin teilen: Im Vorlagen-Editor unter «Wer sieht diese Vorlage?» eine gemeinsame Liste wählen. Alle Mitglieder der Liste sehen die Vorlage und können sie im Wochenplaner einplanen.',
+      'Mitglieder mit Schreibrecht dürfen gemeinsame Vorlagen auch bearbeiten und löschen, Betrachter nur ansehen und verwenden. Gemeinsame Vorlagen sind mit «👥 geteilt» markiert.',
+      'Einmalig nötig: die neue Datei im Ordner supabase/migrations in Supabase ausführen (siehe Anleitung im Chat).',
+    ],
+  },
+  {
     id: '2027-01-01',
     title: 'Standardaufgaben auf allen Geräten aktuell',
     items: [

@@ -2,11 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { EffortPicker } from '../../components/EffortPicker';
 import { PageHeader } from '../../components/PageHeader';
 import { Sheet } from '../../components/Sheet';
-import { useDeleteTemplate, useSaveTemplate, useTemplates } from '../../lib/api';
+import { useLists, useDeleteTemplate, useSaveTemplate, useTemplates } from '../../lib/api';
 import { parseSubtaskLines } from '../../lib/templates';
 import { normalizePlan, planOf, workMinutes } from '../../lib/planner';
 import { StepsEditor } from '../planner/StepsEditor';
 import { PRIORITY_LABEL, type PlanStep, type Priority, type Template } from '../../lib/types';
+import { useTemplateAccess } from './useTemplateAccess';
+import { usePermissions } from '../sharing/usePermissions';
 import { useEditor } from '../tasks/EditorContext';
 
 const field = 'h-12 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900';
@@ -19,6 +21,11 @@ export function TemplateEditor({
   onClose: () => void;
 }) {
   const save = useSaveTemplate();
+  const { data: lists = [] } = useLists();
+  const perms = usePermissions();
+  // Teilen geht mit Listen, die mehrere Mitglieder haben (z. B. mit der Partnerin) und in denen man schreiben darf
+  const shareable = lists.filter((l) => perms.isShared(l.id) && perms.canEdit(l.id));
+  const [shareWith, setShareWith] = useState(template?.list_id ?? '');
   const [name, setName] = useState(template?.name ?? '');
   const [title, setTitle] = useState(template?.payload.title ?? '');
   const [notes, setNotes] = useState(template?.payload.notes_md ?? '');
@@ -38,6 +45,8 @@ export function TemplateEditor({
     await save.mutateAsync({
       id: template?.id,
       name: name.trim(),
+      // nur senden, wenn geteilt wird oder die Freigabe geändert wurde (so läuft es auch vor der Datenbank-Erweiterung)
+      ...(shareWith || template?.list_id ? { list_id: shareWith || null } : {}),
       payload: {
         title: title.trim() || name.trim(),
         notes_md: notes,
@@ -67,6 +76,27 @@ export function TemplateEditor({
           className={field}
           maxLength={80}
         />
+        {(shareable.length > 0 || template?.list_id) && (
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Wer sieht diese Vorlage?
+            <select
+              value={shareWith}
+              onChange={(e) => setShareWith(e.target.value)}
+              aria-label="Vorlage teilen mit"
+              className={field}
+            >
+              <option value="">🔒 Nur ich</option>
+              {shareable.map((l) => (
+                <option key={l.id} value={l.id}>
+                  👥 Alle in «{l.emoji} {l.name}»
+                </option>
+              ))}
+              {template?.list_id && !shareable.some((l) => l.id === template.list_id) && (
+                <option value={template.list_id}>👥 Gemeinsame Liste (unverändert)</option>
+              )}
+            </select>
+          </label>
+        )}
         <input
           aria-label="Titel der Pendenz"
           placeholder="Titel der Pendenz (leer = Name)"
@@ -140,6 +170,7 @@ export function TemplateEditor({
 export function TemplatesPage() {
   const { data: templates = [], isPending } = useTemplates();
   const del = useDeleteTemplate();
+  const access = useTemplateAccess();
   const { newTask } = useEditor();
   const [editing, setEditing] = useState<Template | 'new' | null>(null);
 
@@ -169,6 +200,11 @@ export function TemplatesPage() {
           {templates.map((t) => (
             <li key={t.id} className="rounded-2xl bg-white p-4 shadow-sm dark:bg-slate-800">
               <p className="font-medium">{t.name}</p>
+              {access.sharedLabel(t) && (
+                <p className="text-xs text-indigo-700 dark:text-indigo-300">
+                  {access.sharedLabel(t)}
+                </p>
+              )}
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 {t.payload.subtasks.length}{' '}
                 {t.payload.subtasks.length === 1 ? 'Unteraufgabe' : 'Unteraufgaben'}
@@ -181,19 +217,25 @@ export function TemplatesPage() {
                 >
                   Pendenz erstellen
                 </button>
-                <button
-                  onClick={() => setEditing(t)}
-                  className="h-10 rounded-xl bg-slate-100 px-4 text-sm font-medium dark:bg-slate-700"
-                >
-                  Bearbeiten
-                </button>
-                <button
-                  onClick={() => window.confirm(`Vorlage «${t.name}» löschen?`) && del.mutate(t.id)}
-                  aria-label={`Vorlage ${t.name} löschen`}
-                  className="h-10 rounded-xl px-3 text-sm font-medium text-red-700 dark:text-red-300"
-                >
-                  Löschen
-                </button>
+                {access.canEdit(t) && (
+                  <>
+                    <button
+                      onClick={() => setEditing(t)}
+                      className="h-10 rounded-xl bg-slate-100 px-4 text-sm font-medium dark:bg-slate-700"
+                    >
+                      Bearbeiten
+                    </button>
+                    <button
+                      onClick={() =>
+                        window.confirm(`Vorlage «${t.name}» löschen?`) && del.mutate(t.id)
+                      }
+                      aria-label={`Vorlage ${t.name} löschen`}
+                      className="h-10 rounded-xl px-3 text-sm font-medium text-red-700 dark:text-red-300"
+                    >
+                      Löschen
+                    </button>
+                  </>
+                )}
               </div>
             </li>
           ))}

@@ -854,7 +854,7 @@ export function useTemplates() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('templates')
-        .select('id, name, payload')
+        .select('*') // «*»: läuft auch, solange die Spalte für gemeinsame Vorlagen noch fehlt
         .order('name');
       if (error) throw error;
       return (data ?? []).map((t) => ({
@@ -872,14 +872,18 @@ export function useSaveTemplate() {
       id,
       name,
       payload,
+      list_id,
     }: {
       id?: string;
       name: string;
       payload: TemplatePayload;
+      /** undefined = unverändert lassen; null = privat; sonst mit den Mitgliedern dieser Liste teilen */
+      list_id?: string | null;
     }) => {
+      const row = { name, payload, ...(list_id !== undefined ? { list_id } : {}) };
       const query = id
-        ? supabase.from('templates').update({ name, payload }).eq('id', id)
-        : supabase.from('templates').insert({ name, payload });
+        ? supabase.from('templates').update(row).eq('id', id)
+        : supabase.from('templates').insert(row);
       const { error } = await query;
       if (error) throw error;
     },
